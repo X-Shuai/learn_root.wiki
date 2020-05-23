@@ -2,7 +2,7 @@
 
 Spring系列:
 
-[eureka](../eureka.md)
+[eureka](./eureka.md)
 
 
 
@@ -25,10 +25,10 @@ Spring系列:
 
 
 
-gitlib :https://github.com/X-Shuai
-giteen:https://gitee.com/codeingshuai
-个人网站: http://xs-shuai.com/
-头条号: 编程的boy
+gitlib :https://github.com/X-Shuai  
+giteen:https://gitee.com/codeingshuai  
+个人网站: http://xs-shuai.com/  
+头条号: 编程的boy  
 
 github:个人目前学习的项目,和阅读浏览的项目
 giteen: 个人学生时代参与部分羡慕,以及短期会浏览的项目
