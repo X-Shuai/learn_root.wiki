@@ -25,7 +25,7 @@ Spring系列:
 
 
 
-gitlib :https://github.com/X-Shuai  
+github :https://github.com/X-Shuai  
 giteen:https://gitee.com/codeingshuai  
 个人网站: http://xs-shuai.com/  
 头条号: 编程的boy  
