@@ -25,27 +25,24 @@
 ```
 **yml**
 ```yaml
-server: 
-  port: 3344 
-  
-spring:
-  application:
-    name:  config #配置中心的服务名称
-  cloud:
-    config:
-      server:
-        git:
-          uri: git@github.com:zzyybs/microservicecloud-config.git #GitHub上面的git仓库名字
-           search-paths:
-              - spring-config
-           username: X-shuai
-           password: 
-        label: master #分支
+server:
+  port: 6001
 
 eureka:
   client:
     service-url:
-      defaultZone: http://eureka7001.com:7001/eureka
+      defaultZone: http://localhost:8761/eureka/
+spring:
+  application:
+    name: config
+  cloud:
+    config:
+      server:
+        git:
+#          force-pull: true
+          default-label: note
+          uri: https://github.com/X-Shuai/learn_demo.git
+          search-paths: config
 
 ```
 **启动类**
@@ -85,12 +82,18 @@ spring boot会优先加载bootstrap.yml，不然上下文中无法读取到配�
 ```yaml
 spring:
   application:
-    name: test #应用名称
+    name: configclient
   cloud:
     config:
-      uri: http://user:123456@localhost:8090/ # 配置中心的地址
-      profile: dev # 环境
-      label: master #分支
+      label: note # 分支名称
+      name: configclient #配置文件名称
+      profile: dev # 读取的后缀，上述三个综合，为master分支上的config-dev.yml的配置文件被读取，
+      uri: http://localhost:6001 #配置中心的地址
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
 ```
 读取: test-dev 分支
 
@@ -149,7 +152,7 @@ spring:
            password:   #密码
           label: master #分支
   rabbitmq: #消息中间件配置
-    host: 192.168.174.128
+    host: 192.168.0.109
     port: 5672
     username: guest
     password: guest
@@ -184,6 +187,6 @@ management:
 ```
 **请求服务端**
 ```
-curl -X POST http://localhost:8889/actuator/bus-refresh
+curl -X POST http://localhost:6001/actuator/bus-refresh
 ```
 

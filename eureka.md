@@ -44,9 +44,10 @@ A -->|call| C
 服务端 @EnableEurekaServer
 
 ## 服务端配置
+
 ```yaml
 server:
-  port: 7001
+  port: 8761
 eureka:
   instance:
     hostname: localhost #服务端的实例名称
