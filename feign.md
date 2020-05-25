@@ -38,6 +38,7 @@ public class RestConfiguration {
 -  BestAvailableRule：先过滤由于多次访问故障而处于断路器跳闸状态的服务，然后选择并发量最小的服务；
 - ZoneAvoidanceRule：判断 server 所在区域的性能和 server 的可用性来选择服务器。
 ## 调用
+
 ```java
 @Configuration
 public class RestConfiguration {
@@ -63,11 +64,53 @@ public class RestConfiguration {
 
 
 ```java
-<dependency>
-    <groupId>org.springframework.cloud</groupId>
-    <artifactId>spring-cloud-starter-feign</artifactId>
-</dependency>
+ <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+```
+**接口:**
+```java
+@Component
+@FeignClient("provider")//调用服务的名称
+public interface ProviderFeign {
+	//接口实现 调用服务的接口
+    @GetMapping(value = "/port")
+     String getPortInfo();
+}
+```
+**Controller:**
+```java
+ @Autowired
+    private ProviderFeign providerFeign;
+    
+  @RequestMapping("/getport")
+    public String get() throws Exception {
+        return providerFeign.getPortInfo();
+    }
+
 ```
 
-使用feignClient
-调用
+启动类:
+
+```java
+@SpringBootApplication
+@EnableEurekaClient
+@EnableFeignClients
+public class ConfigClient7000 {
+    public static void main(String[] args) {
+        SpringApplication.run(ConfigClient7000.class,args);
+    }
+}
+```
+## Hystrix
+
+由于每个单元都在不同的进程中运行，依赖通过远程调用的方式执行，这样就有可能因为网络原因或是依赖服务自身间题出现调用故障或延迟，而这些问题会直接导致调用方的对外服务也出现延迟，若此时调用方的请求不断增加，最后就会因等待出现故障的依赖方响应形成任务积压，最终导致自身服务的瘫痪。
+
+1. 主动超时：Http请求主动设置一个超时时间，超时就直接返回，不会造成服务堆积
+2. 限流：限制最大并发数
+3. 熔断：当错误数超过阈值时快速失败，不调用后端服务，同时隔一定时间放几个请求去重试后端服务是否能正常调用，如果成功则关闭熔断状态，失败则继续快速失败，直接返回。（此处有个重试，重试就是弹性恢复的能力）
+4. 隔离：把每个依赖或调用的服务都隔离开来，防止级联失败引起整体服务不可用
+5. 降级：服务失败或异常后，返回指定的默认信息
+
+
