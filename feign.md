@@ -114,3 +114,83 @@ public class ConfigClient7000 {
 5. 降级：服务失败或异常后，返回指定的默认信息
 
 
+**POM:**
+```xml
+
+<dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-starter-netflix-hystrix</artifactId>
+</dependency>
+```
+**yaml:**
+开启hystrix 
+```yaml
+feign:
+  hystrix:
+    enabled: true
+    #超时时间
+hystrix:
+  command:
+    default:
+      execution:
+        isolation:
+          thread:
+            timeoutInMilliseconds: 2000
+```
+
+@HystrixCommand(fallbackMethod = "ribbonHelloFallback")
+fallbackMethod：指定服务降级处理方法；
+ignoreExceptions：忽略某些异常，不发生服务降级；
+commandKey：命令名称，用于区分不同的命令；
+groupKey：分组名称，Hystrix会根据不同的分组来统计命令的告警及仪表盘信息；
+threadPoolKey：线程池名称，用于划分线程池。
+```java
+@HystrixCommand(
+            fallbackMethod = "paymentCircuitBreaker_fallback", commandProperties = {
+            @HystrixProperty(name = "circuitBreaker.enabled", value = "true"),// 是否开启断路器
+            @HystrixProperty(name = "circuitBreaker.requestVolumeThreshold", value = "10"),// 请求次数
+            @HystrixProperty(name = "circuitBreaker.sleepWindowInMilliseconds", value = "10000"),// 时间窗口期/时间范文
+            @HystrixProperty(name = "circuitBreaker.errorThresholdPercentage", value = "60")// 失败率达到多少后跳闸
+    }
+    )
+
+
+```
+
+接口的回调
+接口实现:
+```java
+@Component
+@FeignClient(value = "provider",fallback = ProviderFeignBack.class)
+public interface ProviderFeign {
+    @GetMapping(value = "/port")
+     String getPortInfo();
+}
+/***
+*接口上 @FeignClient声明的fallback方法
+*/
+
+@Component
+public class ProviderFeignBack implements ProviderFeign {
+    @Override
+    public String getPortInfo() {
+        return "超时了,端口8080";
+    }
+}
+```
+
+## HystrixDashboard
+
+**pom**
+```xml
+<dependency>
+<groupId>org.springframework.cloud</groupId>
+<artifactId>spring-cloud-starter-netflix-hystrix-dashboard</artifactId>
+</dependency>
+```
+注解
+```java
+@EnableHystrixDashboard
+
+```
+
