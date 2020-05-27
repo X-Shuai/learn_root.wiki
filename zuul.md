@@ -10,3 +10,49 @@ API网关为微服务架构中的服务提供了统一的访问入口，客户�
     <artifactId>spring-cloud-starter-netflix-zuul</artifactId>
 </dependency>
 ```
+
+注解
+```java
+@SpringBootApplication
+@EnableDiscoveryClient
+@EnableZuulProxy
+public class ZuulApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(ZuulApplication.class,args);
+    }
+}
+```
+**yaml**
+```yaml
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: zuul9000
+zuul:
+  routes:
+    api-business-admin:
+      # 以 /api/** 开头的请求都转发给 configclient 服务
+      path: /api/**
+      serviceId: configclient
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    serviceUrl:
+      defaultZone: http://${eureka.instance.hostname}:8761/eureka/
+server:
+  port: 9000
+```
+
+//zuul的高级使用
+//todo
+
+# gateway
+
+gateway和zuul的对比
+
+
+
