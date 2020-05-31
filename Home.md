@@ -2,9 +2,9 @@
 
 Spring系列:
 
-[eureka](./eureka.md)
+[eureka](.\eureka.md)
 
-[config](./config.md)
+[config](.\config.md)
 
 ribbon
 
