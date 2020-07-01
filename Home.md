@@ -1,26 +1,48 @@
 ## spring 学习整理
 
-Spring系列:
+## 微服务部分
 
 [eureka](.\eureka.md)
 
 [config](.\config.md)
 
-ribbon
+- [ ] ribbon
 
-feign
+- [ ] feign
 
-hystrix
+- [ ] hystrix
 
-zuul
+- [ ] zuul
 
-consul
+- [ ] consul
 
+- [ ] dubbo
 
+- [ ] alibaba
 
-dubbo
+  ## 异步
 
-alibaba
+- [ ] NIO(netty)
+
+  ## 源码
+
+- [ ] spring 源码系列
+
+  ## DB
+
+- [ ] 数据库
+
+  ## 内功
+
+- [ ] 设计模式
+
+  ## 中间件
+
+- [ ] activeMQ
+
+## 搜索引擎
+
+- [ ] elasticSearch
 
 github :https://github.com/X-Shuai  
 giteen:https://gitee.com/codeingshuai  
