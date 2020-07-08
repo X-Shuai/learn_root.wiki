@@ -85,6 +85,8 @@ AnnotationConfigApplicatioContext con= new AnnotationConfigApplicatioContext(Spr
 
 ## 懒加载
 
+xml中 lazy
+
 ## 作用域
 
 默认是single(单例模式)   proptotype(多)
@@ -93,5 +95,309 @@ Singleton Beans with Prototype-bean Dependencies:意思是在Singleton 当中引
     @Lookup("{name}")
     protected abstract Command createCommand();
 ```
+## 生命周期 的回调
+1、 @PostConstruct   @PreDestroy//注解
+2、afterPropertiesSet() as defined by the InitializingBean callback interface //实现接口
+```java
+public class AnotherExampleBean implements InitializingBean {
+    @Override
+    public void afterPropertiesSet() {
+        // do some initialization work
+    }
+}
+public class AnotherExampleBean implements DisposableBean {
+
+    @Override
+    public void destroy() {
+        // do some destruction work (like releasing pooled connections)
+    }
+}
+
+```
+3、A custom configured init() method // 默认方法
+```xml
+<bean id="exampleInitBean" class="examples.ExampleBean" init-method="init"  destroy-method="cleanup"/>
+```
+
+
+> 使用spring-context-index 编译会快一点.提前创建索引
+
+## @profile
+环境
+注解
+```xml
+<beans  profile="">
+```
+注解 类上或bean上单独加
+
+```java
+AnnotationConfigApplicationContext ctx= new AnnotationConfigApplicationContext();
+ctx.getEvironment().setActiveProfile("");
+
+```
+
+
+> 循环依赖 single是可以加入的, Prototype 不能使用,报错的
+
+# AOP
+
+## 自定义注解 
+
+**元注解**
+//todo 
+
+## AOP
+aop:与OOP对比，面向切面，传统的OOP开发中的代码逻辑是自上而下的，而这些过程会产生一些横切性问题，这些横切性的问题和我们的主业务逻辑关系不大，这些横切性问题不会影响到主逻辑实现的，但是会散落到代码的各个部分，难以维护。AOP是处理一些横切性问题，AOP的编程思想就是把这些问题和主业务逻辑分开，达到与主业务逻辑解耦的目的。使代码的重用性和开发效率更高。
+场景:
+1. 日志记录
+2. 权限验证
+3. 效率检查
+4. 事务管理
+5. exception
+
+**(切面)Aspect**: 一定要给spring去管理  抽象  aspectj->类 
+
+**join Point 链接点**: 连接点  目标对象中的方法 ---------------->    记录我的理解：JoinPoint是要关注和增强的方法，也就是我们要作用的点）
+
+**pointcut切点**: 表示连接点的集合  ------------------->  表(我的理解：PointCut是JoinPoint的谓语，这是一个动作，主要是告诉通知连接点在哪里，切点表达式决定 JoinPoint 的数量）
+**Weaving** :把代理逻辑加入到目标对象上的过程叫做织入
+**target** 目标对象 原始对象
+**aop Proxy** 代理对象  包含了原始对象的代码和增加后的代码的那个对象
+
+**advice**: 通知    (位置 + logic)
+
+###  AOP 代理
+标准的动态代理
+AspectJ: 切面编程的框架,spring AOP借用AspectJ的语法,但是基础还是Spring
+使用
+@EnableAspectJAutoProxy
+
+@Pointcut("execution(* com.xs.aop1.dao.*.*(..))")//定位到方法
+@Pointcut("within(com.xs.aop1.dao.*)") //定位到类
+@Pointcut("args(java.lang.String)")//参数类型
+@Pointcut("@annotation(com.xs.aop1.annotation.Xs)") //的方法注解
+@Pointcut("this(com.xs.aop1.dao.Dao)") // 当前代理对象
+@Pointcut("target(com.xs.aop1.dao.Dao)")//目标对象
+//todo 代理模式
+
+> jdk 动态代理只能接口,已经继承Proxy
+
+
+@AspectJ support
+```java
+@Component
+@Aspect
+public class XsAspectJ {
+
+    /**
+     * 切点
+     * (修饰符? 返回类型,  方法全路径 (参数)
+     *
+     */
+    @Pointcut("execution(* com.xs.aop1.dao.*.*(..))")
+     public void pointcutExecution(){
+
+     }
+
+    /***
+     * 只能定位到类
+     */
+    @Pointcut("within(com.xs.aop1.dao.*)")
+    public void pointcutWithin(){
+
+    }
+    /***
+     * 定义参数类型
+     */
+    @Pointcut("args(java.lang.String)")
+    public void pointcutArgs(){
+
+    }
+    /***
+     * 注解的方法
+     */
+    @Pointcut("@annotation(com.xs.aop1.annotation.Xs)")
+    public void pointcutAnnotation(){
+
+    }
+    /***
+     * 注解的方法
+     */
+    @Pointcut("this(com.xs.aop1.dao.Dao)")
+    public void pointcutThis(){
+
+    }
+    /***
+     * 
+     */
+    @Pointcut("target(com.xs.aop1.dao.Dao)")
+    public void pointcutTarget(){
+
+    }
+    /**
+     * 通知 在之前通知
+     */
+     @Before("pointcutTarget()")
+     public void before(){
+         System.out.println("before");
+     }
+
+}
+```
+//todo this target 区别?
+
+
+### 通知
+前置 @Befor
+后置 @After
+环绕通知 @Around  ProceedingJoinPoint( 当前的连接点,处理为代理对象  proceed方法执行 )
+
+>Proceedingjoinpoint 和JoinPoint的区别:
+Proceedingjoinpoint 继承了JoinPoint,proceed()这个是aop代理链执行的方法。并扩充实现了proceed()方法，用于继续执行连接点。JoinPoint仅能获取相关参数，无法执行连接点。
+JoinPoint的方法
+1.java.lang.Object[] getArgs()：获取连接点方法运行时的入参列表； 
+2.Signature getSignature() ：获取连接点的方法签名对象； 
+3.java.lang.Object getTarget() ：获取连接点所在的目标对象； 
+4.java.lang.Object getThis() ：获取代理对象本身；
+proceed()有重载,有个带参数的方法,可以修改目标方法的的参数
+
+//  todo @DeclareParents 
+
+切面是单例的
+
+Introductions
+perthis //todo
+
+**xml**
+```xml
+<aop:config>
+	
+
+</aop:config>
+
+
+```
+
+
+
+
+# 动态代理
+
+增强一个对象的功能
+
+代理对象(增强后的对象)与目标对象(被加强的对象)只是相对的,
+
+
+## 静态代理
+
+### 继承
+代理对象继承目标对象,重写加强的方法,
+
+### 聚合
+目标对象和代理对象实现同一个接口,代理对象包含目标对象, 
+
+
+> 产生类爆炸(继承多 聚合稍微少一点)  增强的过程容易创建类
+> 装饰者模式 构造方法传入
+
+
+## 动态代理 
+
+不需要手动创建类文件,通过反射生成类文件,第三方编译,生成class文件,使用URLclassLoader(生成的;类文件不在项目中),加载到jvm,然后实例化
+
+proxy
+.java ->.class->object
+
+//todo 手写
+
+缺点:
+- 生成文件
+- 编译文件
+- 需要urlClassloader
+
+>判断对象是否相同,判断类加载是否想通过
+
+
+
+
+## JDK代理
+
+// todo 手写模拟
+
+
+```java
+
+    public static void main(String[] args) {
+        Dao proxyInstance = (Dao) Proxy.newProxyInstance(Test.class.getClassLoader(), new Class[]{Dao.class}, new MyInvocationHandler(new IndexDao()));
+        proxyInstance.query();
+        proxyInstance.query("ssss");
+
+    }
+```
+接口
+```java
+public interface Dao {
+
+
+    void query();
+    void query(String s);
+
+}
+
+```
+实现忽略
+
+handler
+```java
+public class MyInvocationHandler  implements InvocationHandler {
+
+    Object target;
+
+    public MyInvocationHandler(Object target) {
+        this.target = target;
+    }
+
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+        //todo 处理的业务
+        return method.invoke(target,args);
+    }
+}
+
+```
+
+>通过接口反射得到字节码
+>把字节码转为class(底层是native方法  openJDK c++ )
+
+asm 操作字节码的源框架,cglib基于asm
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
