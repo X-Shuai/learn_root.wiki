@@ -71,7 +71,7 @@ public class SpringConfig{
 //创建时
 AnnotationConfigApplicatioContext con= new AnnotationConfigApplicatioContext(SpringConfig.class)
 ```
-## 自动装配
+## 自动装配`
 
 - xml配置 :default-autowire="byType"( )byName (与set方法名称相关,)
 - 单独的bean 指定装配 autowire
@@ -370,19 +370,340 @@ public class MyInvocationHandler  implements InvocationHandler {
 
 asm 操作字节码的源框架,cglib基于asm
 
+# spring源码部分
+
+1. 模拟spring 注解方式
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<beans>
+    <bean id="indexDao" class="com.xs.spring.dao.IndexDaoImpl"></bean>
+
+    <bean id="indexService" class="com.xs.spring.service.IndexServiceImpl">
+        <property name="indexDao" ref="indexDao"></property>
+    </bean>
+</beans>
+```
+dao
+```java
+public interface IndexDao {
+
+    void query();
+
+    /***
+     *
+     * @param s
+     */
+    void query(String s);
+
+}
+public class IndexDaoImpl  implements IndexDao {
+
+
+    public void query() {
+        System.out.println("query>>>>>>>>>>>>>");
+    }
+
+    public void query(String s) {
+        System.out.println("query String>>>>>>>>>>>>>");
+    }
+}
+
+```
+service
+```java
+public interface IndexService {
+    String query();
+}
+
+public class IndexServiceImpl  implements IndexService{
+
+    IndexDao indexDao;
+    public String query() {
+        System.out.println("service...................");
+         indexDao.query();
+         return "";
+    }
+
+    public void setIndexDao(IndexDao indexDao) {
+        this.indexDao = indexDao;
+    }
+}
+```
+beanFactory
+```java
+public class BeanFactory {
+
+
+    Map<String,Object> map= new HashMap<String,Object>();
+    public BeanFactory(String xml) {
+        parseXml(xml);
+        System.out.println(map);
+    }
+
+   public void parseXml(String xml)  {
+
+       File file = new File(this.getClass().getResource("/").getPath()+"//"+xml);
+       SAXReader reader = new SAXReader();
+
+       try {
+
+           boolean flag = false;
+           Document document = reader.read(file);
+           Element rootElement = document.getRootElement();
+           List elementsChild = rootElement.elements();
+
+           Attribute attribute = rootElement.attribute("default-autowire");
+           if (attribute !=null){
+               flag = true;
+           }
+
+           Iterator<Element> iterator = elementsChild.iterator();
+           for (;iterator.hasNext();) {
+
+               /**
+                * 实例化
+                */
+               Element elementFirst = iterator.next();
+               Attribute attributeId = elementFirst.attribute("id");
+               String beanName = attributeId.getValue();
+
+               Attribute attributeClass = elementFirst.attribute("class");
+               String className = attributeClass.getValue();
+               Class<?> clazz = Class.forName(className);
+
+               /**
+                * 维护依赖关系
+                * 判断是否含有property  是否注入
+                */
+
+               Object object =null;
+
+               Iterator<Element> iteratorSecond = elementFirst.elementIterator();
+               for (;iteratorSecond.hasNext();) {
+
+                   Element second = iteratorSecond.next();
+                   if(second.getName().equals("property")){
+                       //得到name
+                       //直接new
+                      object = clazz.newInstance();
+                       Attribute ref = second.attribute("ref");
+                       String refValue = ref.getValue();
+                       Object injectObject = map.get(refValue);
+
+                       Attribute name = second.attribute("name");
+                       String nameValue = name.getValue();
+                       Field field = clazz.getDeclaredField(nameValue);
+                       field.setAccessible(true);
+                       field.set(object,injectObject);
+                   }else {
+                       //特殊的构造方法
+
+                       Attribute ref = second.attribute("ref");
+                       String refValue = ref.getValue();
+                       Object injectObject = map.get(refValue);
+
+                       Class<?> injectObjectClass = injectObject.getClass();
+                       //获得的是接口
+                       Constructor<?> constructor = clazz.getConstructor(injectObjectClass.getInterfaces()[0]);
+                       object = constructor.newInstance(injectObject);
+
+                   }
+
+               }
+               //自动装配  如果property装配了,自动装配就不会装配了
+               if (object == null) {
+                   if (flag) {
+                       if (attribute.getValue().equals("byType")) {
+                           //判断是否有依赖
+                           Field[] fields = clazz.getDeclaredFields();
+                           for (Field field : fields) {
+                               //属性的类型,  IndexDao
+                               Class<?> injectClassType = field.getType();
+                               //遍历map中的对象类型  判断类型相同,那么就注入进来
+                               int count = 0;
+                               Object injectionObject = null;
+                               for (String s : map.keySet()) {
+                                   Class<?> temp = map.get(s).getClass().getInterfaces()[0];
+                                   if (temp.getName().equals(injectClassType.getName())) {
+                                       injectionObject = map.get(s);
+                                       count++;
+                                   }
+
+                               }
+                               if (count > 1) {
+                                   throw new RuntimeException("只需要一个对象,但是找到了两个");
+                               } else {
+                                   object = clazz.newInstance();
+                                   field.setAccessible(true);
+                                   field.set(object, injectionObject);
+                               }
+                           }
+                       }
+                   }
+               }
+               if (object == null){
+                   object = clazz.newInstance();
+               }
+               map.put(beanName,object);
+           }
+
+
+       } catch (DocumentException e) {
+           e.printStackTrace();
+       } catch (ClassNotFoundException e) {
+           e.printStackTrace();
+       } catch (IllegalAccessException e) {
+           e.printStackTrace();
+       } catch (InstantiationException e) {
+           e.printStackTrace();
+       }
+       catch (NoSuchFieldException e) {
+           e.printStackTrace();
+       } catch (NoSuchMethodException e) {
+           e.printStackTrace();
+       } catch (InvocationTargetException e) {
+           e.printStackTrace();
+       }
+   }
+
+   public  Object getBean(String bean){
+        return map.get(bean);
+   }
+}
+
+
+```
+```java
+public class Test {
+    public static void main(String[] args) {
+        BeanFactory beanFactory= new BeanFactory("spring.xml");
+        IndexService service =(IndexService)beanFactory.getBean("indexService");
+        service.query();
+    }
+}
+
+```
+
+
+
+
+**spring 中factoryBean 和 BeanFactory**
+BeanFactory:BeanFactory是一个接口，它是Spring中工厂的顶层规范
+factoryBean: Bean 它是一个能生产或修饰对象生成的工厂Bean (经典sessionFactoryBean,处理复杂的配置 ) 受spring管理的对象,
+>getObject('name')返回工厂中的实例  
+getObject('&name')返回工厂本身的实例 本身也是一个bean.也是收spring管理的对象
+
+
+## 注解方式
+初始化环境:把spring管理的对象进行实例化 
+
+classpathXmlApplicationContext(xml 定义并扫描)
+AnnotationConfigApplicationContext(包含声明和注册) 使用register也可以注入进去,然后refresh
+
+```java
+
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Xs {
+    String value()default "xs-shuai.com";
+}
+
+```
+业务部分
+```java
+public interface IndexService {
+
+    /***
+     * 测试接口
+     * @return
+     */
+    String query();
+}
+@Xs
+public class IndexServiceImpl  implements IndexService{
+
+    public String query() {
+        System.out.println("query");
+        return "query";
+    }
+}
+```
+AnnotationConfigApplicationContext 
+```java
+public class AnnotationConfigApplicationContext {
+
+    /****
+     * 读取target后的class ,class.forName() 引入进来
+     * @param basePackage
+     */
+    public void scan(String basePackage){
+        String rootPath = this.getClass().getResource("/").getPath();
+        String basePackagePath = basePackage.replaceAll("\\.","\\\\");
+        File file = new File(rootPath + "\\" + basePackagePath);
+        String[] names = file.list();
+        for (String name : names) {
+            name = name.replaceAll(".class", "");
+            try {
+                Class<?> aClass = Class.forName(basePackage + "." + name);
+                //判断是否包含注解
+                if (aClass.isAnnotationPresent(Xs.class)){
+                    Xs xs = aClass.getAnnotation(Xs.class);
+                    System.out.println(xs.value());
+                    System.out.println(aClass.newInstance());
+                }
+            } catch (ClassNotFoundException e) {
+                e.printStackTrace();
+            } catch (IllegalAccessException e) {
+                e.printStackTrace();
+            } catch (InstantiationException e) {
+                e.printStackTrace();
+            }
+        }
+
+
+    }
+}
+```
+Test
+```java
+public class Test {
+    public static void main(String[] args) {
+        AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
+        context.scan("com.xs.spring.service");
+    }
+}
+
+```
+## 源码部分
 
 
 
 
 
+```java
+
+AnnotationConfigApplicationContext //把Spring 所有的前提环境准备 
+	1.constructor this 定义读取器(AnnotatedBeanDefinitionReader),扫描器(ClassPathBeanDefinitionScanner)
+	2.register(配置类); 注册配置 也可注册单个bean 一个注解类
+	3.refresh 初始化
+BeanDefinition  描述了spring 中的bean的一个接口 
+getDescription() //todo
+
+BeanDefinitionHolder =>  map结构
+
+
+六个类 
+
+后置处理器
 
 
 
 
+```
 
-
-
-
+![image0](img\spring\A.jpg)
+![image0](img\spring\B.jpg)
+![image0](img\spring\C.jpg)
 
 
 
