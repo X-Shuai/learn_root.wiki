@@ -702,8 +702,33 @@ BeanDefinitionHolder =>  map结构
 ```
 
 ![image0](img\spring\A.jpg)
-![image0](img\spring\B.jpg)
-![image0](img\spring\C.jpg)
+调用过程
+
+```
+//实例化一个工厂 DefaultListableBeanFactory
+org.springframework.context.support.GenericApplicationContext->GenericApplicationContext()
+	1.实例化一个AnnotatedBeanDefinitionReader
+	2.ClassPathBeanDefinitionScanner 扫描器,扫描类,转为 BeanDefinitionHolder
+AnnotatedBeanDefinitionReader()
+委托与
+org.springframework.context.annotation.AnnotationConfigUtils#registerAnnotationConfigProcessors(BeanDefinitionRegistry)		
+		1.添加AnnotationAwareOrderComparator类对象,主要用于排序
+		2. ContextAnnotationAutowireCandidateResolveer
+		3. 往BeanDefinitionMa注册一个ConfigurationClassProcessor 
+		4. RequiredAnnotationBeanPostProcessor
+org.springframework.context.annotation.AnnotationConfigUtils#registerAnnotationConfigProcessors(BeanDefinitionRegistry,Object) 
+		往BeanDefinitionHolder中注入
+
+
+ 
+
+	// 向BeanFactory中注册5个基础的BeanDefinition
+		// 1.ConfigurationClassPostProcessor
+		// 2.AutowiredAnnotationBeanPostProcessor
+		// 3.CommonAnnotationBeanPostProcessor
+		// 4.EventListenerMethodProcessor
+		// 5.DefaultEventListenerFactory
+```
 
 
 

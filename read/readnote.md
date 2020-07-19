@@ -1,5 +1,9 @@
 # 代码阅读
 
+[TOC]
+
+
+
 代码网址:https://gitee.com/owenwangwen/open-capacity-platform
 基于Spring Netflix的分布式系统,
 
@@ -59,3 +63,35 @@ import还可以自定义ImportBeanDefinitionRegistrar接口，通过BeanDefiniti
 ```
 
 
+
+## Spring的启动原理
+
+
+
+## auth
+
+授权模式及相关流程
+
+
+
+# 网关
+
+
+
+# 技术列表
+
+
+
+## 幂等性
+
+解决方式:
+
+1. 乐观锁：基于版本号version实现, 在更新数据那一刻校验数据（会出现ABA问题）
+2. 布式锁：redis 或 zookeeper 实现
+3. version令牌： 防止页面重复提交
+
+4. 防重表：防止新增脏数据
+
+5. 消息队列：把请求快速缓冲起来，然后异步任务处理，优点：提高吞吐量，不足：不能及时响应返回对应结果，需要后续接口监听异步接口
+
+## 
