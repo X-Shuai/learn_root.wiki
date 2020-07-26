@@ -3,8 +3,11 @@
 [TOC]
 
 ## 简介
- orm ,字段映射为实体的属性,
+ 半orm hibernate是全orm(对象关系映射模型
  传统jdbc
+
+
+
  1. 导入驱动
  2. DriverManger注册驱动,
  3. 创建连接
@@ -32,7 +35,8 @@ mybatis
 # 阶段初始化
 
 - 读取配置 生成sqlsessionFactory
-- 再从工厂中产生sqlsession .
+- 获取配置源 (XMLconfig Builder)
+- 再从工厂中产生sqlsession 
 
 
 ```java
@@ -98,16 +102,72 @@ private void configurationElement(XNode context) {
     }
 }
 此时SqlSessionFactory已经创建,但是代理度对象任然没有创建,期间准备了很多东西，包括读取配置文件和映射文件的内容，并将其放置到Configuration实例的对应属性中
+mapper实例化过程
+
+Configuration 中的  MapperRegistry ,getMapper时 得到MapperProxyFactory 
+mapperProxyFactory.newInstance(sqlsession) //返回反射生成的实体
+当中 MapperProxyFactory   
+ protected T newInstance(MapperProxy<T> mapperProxy) {
+    return (T) Proxy.newProxyInstance(mapperInterface.getClassLoader(), new Class[] { mapperInterface }, mapperProxy);
+  }
 
 再创建事务(Transaction),执行器(Executor)
+
+再与spring 集成的过过程中,mybatis的对象交由spring管理
+MybatisAutoConfiguration
 
 
 //todo
 Mapper代理对象的创建，利用的是JDK的动态代理，InvocationHandler是MapperProxy，后续Mapper代理对象方法的执行都会先经过MapperProxy的invoke方法；
 
-
-
 ```
+
+
+
+
+
+
+
+## 解析获得sql语句
+
+
+![mapper加载过程](..\img\orm\mybatis\mapper.jpg)
+
+执行流程
+![执行流程](..\img\orm\mybatis\执行流程.jpg)
+
+
+
+整体的执行流程
+
+![](..\img\orm\mybatis\mybatis.png)
+
+执行器:
+
+
+
+CachingExecutor 支持结果缓存的SQL执行器，注意其设计模式的应用，该类中，会持有Executor的一个委托对象，CachingExecutor关注与缓存特定的逻辑，其最终的SQL执行由其委托对象来实现，即其内部的委托对象为BaseExecutor的实现类。
+
+BaseExecutor Executor的基础实现类，该类为抽象类，关于查询、更新具体的实现由其子类来实现，下面4个都是其子类。
+
+SimpleExecutor 简单的Executor执行器。
+
+BatchExecutor 支持批量执行的Executor执行器。
+
+ClosedExecutor 表示一个已关闭的Executor。
+
+ReuseExecutor 支持重复使用Statement,以SQL为键，缓存Statement对象。
+
+
+
+
+
+自定义的 mybatis方法和 selectOne 
+
+![select](..\img\orm\mybatis\select.jpg)
+
+## 插件
+![plugin](..\img\orm\mybatis\plugin.jpg)
 
 
 

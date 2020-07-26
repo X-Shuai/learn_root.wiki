@@ -622,7 +622,7 @@ NIO 的API较为复杂,需要熟悉使用Selector、SelectionKey、ServerScoketC
 >缺点：多线程数据共享和访问比较复杂， reactor 处理所有的事件的监听和响应，在单线程运行， 在高并发场景容易出现性能瓶颈.
 
 **主从reactor多线程**
-![reactor3](img\netty\reactor3.png)
+<img src="..\img\netty\reactor3.png" alt="reactor3" style="zoom:67%;" />
 
 1. Reactor主线程 MainReactor 对象通过select 监听连接事件, 收到事件后，通过Acceptor 处理连接事件
 2. 当 Acceptor  处理连接事件后，MainReactor 将连接分配给SubReactor 
@@ -640,7 +640,7 @@ NIO 的API较为复杂,需要熟悉使用Selector、SelectionKey、ServerScoketC
 ## netty模型
 
 
-![nettymodel](img\netty\nettymodel.png)
+![nettymodel](..\img\netty\nettymodel.png)
 
 1. Netty抽象出两组线程池 BossGroup 专门负责接收客户端的连接, WorkerGroup 专门负责网络的读写  
 2. BossGroup 和 WorkerGroup 类型都是 NioEventLoopGroup  
