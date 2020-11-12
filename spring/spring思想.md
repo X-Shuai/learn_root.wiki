@@ -8,7 +8,7 @@
 
 ##第一章 spring 架构
 
-![image-20201109203045926](E:\typeNote\learning_demo_wiki\learn_demo.wiki\spring\image-20201109203045926.png)
+![image-20201109203045926](E:%5Cxs%5Clearn_demo.wiki%5Cimg%5Cspring%5Cimage-20201109203045926.png)
 
 
 
@@ -115,6 +115,152 @@ ClassPathXmlApplicationContext("[path]");//地址
 ```
 
 2.依赖注入与依赖查找的来源不同
+```
+依赖的来源: 
+    自定义的bean 
+    容器内建的bean 
+    容器的内建的依赖 
+
+配置元信息 
+    Bean定义配置: xml,properties,java 注解,javaAPI(后期梳理) 
+    IOC容器配置: xml,java注解,javaAPI 
+    外部化属性配置:java注解 
+
+BeanFactory与ApplicationContext那个才是IOC容器 
+	ApplicationContext就是BeanFactory, 
+	BeanFactory底层 
+	ApplicationContext具有更多的特性, 
+	
+ApplicationContext提供了那些特性: 
+    面向切面(AOP) 
+    配置元信息(Configuration Metadata) 
+    资源管理(Resources) 
+    事件(Events) 
+    国际化(i18n) 
+    注解(Annotations) 
+    Environment抽象(Environment Abstraction) 
+```
+
+ 3. beanfactory与applicationConatext的不同
+
+```java
+//baenfacoty
+  // 创建 BeanFactory 容器
+        DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
+        XmlBeanDefinitionReader reader = new XmlBeanDefinitionReader(beanFactory);
+        // XML 配置文件 ClassPath 路径
+        String location = "classpath:/META-INF/dependency-lookup-context.xml";
+        // 加载配置
+        int beanDefinitionsCount = reader.loadBeanDefinitions(location);
+        System.out.println(beanDefinitionsCount);
+
+//applicationContext
+    // 创建 BeanFactory 容器
+        AnnotationConfigApplicationContext applicationContext = new AnnotationConfigApplicationContext();
+        // 将当前类 AnnotationApplicationContextAsIoCContainerDemo 作为配置类Configuration Class) 扫描配置类
+	applicationContext.register(AnnotationApplicationContextAsIoCContainerDemo.class);
+        // 启动应用上下文
+        applicationContext.refresh();
+        // 依赖查找集合对象
+        lookupCollectionByType(applicationContext);
+        // 关闭应用上下文
+        applicationContext.close();
+```
+4. ioc的启动流程
+```
+//todo
+
+
+ioc是什么?
+DI是ioc的一种实现,包含依赖查找
+
+beanFacotry与factoryBean?
+
+BeanFacoty是IOC的底层实现,
+factoryBean是创建bean的一种实现方式,帮助复杂初始化逻辑
+
+spring IOC启动是做了哪些准备?
+答: loC 配置元信息读取和解析、loC 容器生命周期、Spring 事件发布、国际化等，更多答案将在后续专题章节逐一讨论
+```
+## 第四章
+
+1. 什么是 BeanDefinition？ 
+ BeanDefinition 是 Spring Framework 中定义 Bean 的配置元信息接口，包含
+- Bean 的类名 
+- Bean 行为配置元素，如作用域、自动绑定的模式，生命周期回调等 
+- 其他 Bean 引用，又可称作合作者（collaborators）或者依赖（dependencies） 
+- 配置设置，比如 Bean 属性（Properties） 
+
+2. BeanDefinition 元信息 
+
+| 属性（Property）         | 说明                                          |
+| ------------------------ | --------------------------------------------- |
+| Class                    | Bean 全类名，必须是具体类，不能用抽象类或接口 |
+| Name                     | Bean 的名称或者 ID                            |
+| Scope                    | Bean 的作用域（如：singleton、prototype 等）  |
+| Constructor arguments    | Bean 构造器参数（用于依赖注入）               |
+| Properties               | Bean 属性设置     （用于依赖注入）            |
+| Autowiring mode          | Bean 自动绑定模式（如：通过名称 byName）      |
+| Lazy initialization mode | Bean 延迟初始化模式（延迟和非延迟,默认非延迟）           |
+| Initialization method    | Bean 初始化回调方法名称           |
+| Destruction method       | Bean 销毁回调方法名称            |
+
+3. 构建beanDefinition
+ - BeanDefinitionBuilder
+ - abstractBeanDefinition及派生的类
+
+```java
+        //1. BeanDefinitionBuilder
+        BeanDefinitionBuilder beanDefinitionBuilder = BeanDefinitionBuilder.genericBeanDefinition(User.class);
+        //设置属性
+        beanDefinitionBuilder
+                .addPropertyValue("name","xs")
+                .addPropertyValue("age",20);
+//        beanDefinitionBuilder.addPropertyValue("name","xs");
+//        beanDefinitionBuilder.addPropertyValue("age",20);
+        //得到beanDefinition
+        AbstractBeanDefinition beanDefinition = beanDefinitionBuilder.getBeanDefinition();
+
+        //2.过 AbstractBeanDefinition 以及派生类
+        GenericBeanDefinition genericBeanDefinition = new GenericBeanDefinition();
+        //定义bean类型
+        genericBeanDefinition.setBeanClass(User.class);
+        //设置属性
+        MutablePropertyValues propertyValues = new MutablePropertyValues();
+        propertyValues.add("name","xs")
+                .add("age",20);
+        //批量设置属性
+        genericBeanDefinition.setPropertyValues(propertyValues);
+        
+```
+
+4. spring bean的命名
+```
+1.每个bean拥有一个或多个表示符,这些表示符在容器内是唯一,通常一个bean只会有一个名称,如果额外的使用别名(alias)
+2.xml中id或name为bean的标示符,使用别名时使用","或";"今个
+3.id和name没有限制必须有,但是空的时候bean会自动生成一个,建议使用驼峰命名
+
+
+```
+
+5. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
