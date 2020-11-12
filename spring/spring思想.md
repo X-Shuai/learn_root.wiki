@@ -5,10 +5,9 @@
 
 
 
+## 第一章 spring 架构
 
-##第一章 spring 架构
-
-![image-20201109203045926](E:%5Cxs%5Clearn_demo.wiki%5Cimg%5Cspring%5Cimage-20201109203045926.png)
+![image-20201109203045926](..\img\spring\image-20201109203045926.png)
 
 
 
@@ -243,7 +242,126 @@ spring IOC启动是做了哪些准备?
 
 ```
 
-5. 
+5. spring-bean的实例化
+
+   常规方式:
+
+   - 构造器
+   - 静态工厂方法
+   - bean工厂
+   - factorybean
+   特殊方式:
+   - 通过 ServiceLoaderFactoryBean（配置元信息：XML、Java 注解和 Java API )
+   - 通过 AutowireCapableBeanFactory#createBean(java.lang.Class, int, boolean)
+   -  通过 BeanDefinitionRegistry#registerBeanDefinition(String,BeanDefinition)
+xml
+```xml
+ <!-- 静态方法实例化 Bean -->
+    <bean id="user-by-static-method" class="com.xs.domain.User"
+          factory-method="createUser"/>
+
+    <!-- 实例（Bean）方法实例化 Bean -->
+    <bean id="userFactory" class="com.xs.factory.DefaultUserFactory"/>
+
+    <bean id="user-by-instance-method" factory-bean="userFactory" factory-method="createUser"></bean>
+
+<!--    factoryBean-->
+    <bean id="user-by-factory-bean" class="com.xs.factory.UserFactoryBean"/>
+```
+```java
+public interface UserFactory {
+    default User createUser(){
+        return User.createUser();
+    }
+}
+public class DefaultUserFactory  implements UserFactory{
+
+}
+
+public class UserFactoryBean implements FactoryBean {
+    @Override
+    public Object getObject() throws Exception {
+        return User.createUser();
+    }
+
+    @Override
+    public Class<?> getObjectType() {
+        return User.class;
+    }
+}
+    public static void main(String[] args) {
+        BeanFactory beanFactory = new ClassPathXmlApplicationContext("classpath:/META-INF/bean-instantiation-context.xml");
+        //静态方法实例化
+        User user1 = beanFactory.getBean("user-by-static-method",User.class);
+        //实例（Bean）方法实例化
+        User user2 = beanFactory.getBean("user-by-instance-method",User.class);
+        //factoryBean
+        User user3 = beanFactory.getBean("user-by-factory-bean",User.class);
+        System.out.println(user1);
+        System.out.println(user2);
+        System.out.println(user3);
+
+        System.out.println("user1等于user2"+(user1==user2));
+    }
+    
+```
+特殊方式比较难理解
+//todo
+
+6. 初始化
+
+- 注解方式 @PostConstruct标注方法
+- 实现 InitializingBean 接口的 afterPropertiesSet() 方法
+- 自定义初始化方法
+  - XML 配置：<bean init-method=”init” ... />
+  - Java 注解：@Bean(initMethod=”init”)
+  - Java API：AbstractBeanDefinition#setInitMethodName(String)
+```java
+public class DefaultUserFactory  implements UserFactory, InitializingBean{
+
+//注解
+    @PostConstruct
+    public void init(){
+        System.out.println("init方法执行......");
+    }
+
+    /**
+     * @Bean(initMethod = "initUserFactory")
+     */
+    public void initUserFactory(){
+        System.out.println("initUserFactory方法执行......");
+    }
+//实现接口 InitializingBean
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        System.out.println("afterPropertiesSet....初始化了");
+    }
+}
+
+顺序 PostConstruct  > InitializingBean > 自定义的方法
+```
+7. 延迟加载
+ - xml中<bean  lazy="true"/>
+ - 注解 @Lazy(true)
+bean 为延迟,spring容器返回对象有区别?
+ 非延迟spring上下文启动后被初始化,
+ 延迟的,依赖查找出发初始化
+8. 销毁 参照初始化
+- @PreDestroy 标注方法
+-  实现 DisposableBean 接口的 destroy() 方法
+-   自定义销毁方法
+	- XML 配置：<bean destroy=”destroy” ... />
+	- Java 注解：@Bean(destroy=”destroy”)
+	- Java API：AbstractBeanDefinition#setDestroyMethodName(String)
+顺序:PreDestroy>DisposableBean接口>自定义销毁方法
+9. spring bean的了垃圾回收
+spring bean也可以进行回收,前提是,关闭 上下文, 可能需要强制GC ,可能未被执行(模拟情况)
+```
+什么是Spring BeanDefinition ? 
+//todo
+Spring容器是怎样管理注册Bean ?
+//todo
+```
 
 
 
