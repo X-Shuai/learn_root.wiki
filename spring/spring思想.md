@@ -181,7 +181,7 @@ factoryBean是创建bean的一种实现方式,帮助复杂初始化逻辑
 spring IOC启动是做了哪些准备?
 答: loC 配置元信息读取和解析、loC 容器生命周期、Spring 事件发布、国际化等，更多答案将在后续专题章节逐一讨论
 ```
-## 第四章
+## 第四章 spring bean
 
 1. 什么是 BeanDefinition？ 
  BeanDefinition 是 Spring Framework 中定义 Bean 的配置元信息接口，包含
@@ -362,6 +362,207 @@ spring bean也可以进行回收,前提是,关闭 上下文, 可能需要强制G
 Spring容器是怎样管理注册Bean ?
 //todo
 ```
+
+## 第五章 spring IOC依赖查找
+
+1. 前世今生, java中的实现,
+ - 在java中的JNDI(javax.naming.Context#lookup(java.naming.Name)): 单一类型
+ - javaBean(java.beans.beancontext.BeanContext):单一类型查找,集合类型查找,层次性依赖查找
+
+![image-20201113103244639](..\img\spring\beans.png)
+
+
+2. 单一类型的依赖查找
+ - bena名称查找
+ - bean类型查找
+	- (实时)
+		- getBean(Class)
+		- spring 4.1 覆盖默认参数 getBean(Class,Object)
+ 	- spring 5.1 延迟查找
+ 		- getBeanProvider(Class)
+ 		- getBeanProvider(Type)
+ - 根据名称和类型查找
+2. 集合类型的查找ListableBeanFactory
+	- bean类型 bean名称
+	- 注解类型
+3. 层次类型查找
+- 层次查找
+	- bean名称 containsLocalBean
+	- bean类型 BeanFactoryUtils# beanOfType(单一) BeanFactoryUtils#beansOfTypelncludingAncestors(集合)
+	- 注解 BeanFactoryUtils#beanNamesFor TypelncludingAncestors
+4. 延迟依赖查找
+接口:org.springframework.beans.factory.ObjectFactory
+- org.springframework.beans.factory.provider
+	- spring 5对java 8特性扩展 函数式接口,(getIfAvailble(super) 和ifAvailable(Consumer))
+	- stream的支持
+5. 安全依赖查找
+依赖查找安全性对比 
+
+| 依赖查找类型 | 代表实现                           | 是否安全 |
+| ------------ | ---------------------------------- | -------- |
+| 单一类型查找 | BeanFactory#getBean                | 否       |
+|              | ObjectFactory#getObject            | 否       |
+|              | ObjectProvider#getIfAvailable      | 是       |
+| 集合类型查找 | ListableBeanFactory#getBeansOfType | 是       |
+|              | ObjectProvider#stream              | 是       |
+
+ 注意：层次性依赖查找的安全性取决于其扩展的单一或集合类型的 BeanFactory 接口  
+
+DefaultListableBeanFactory(最终的实现)
+```java
+
+    public static void main(String[] args) {
+        // 创建 BeanFactory 容器
+        AnnotationConfigApplicationContext applicationContext = new AnnotationConfigApplicationContext();
+        // 将当前类 TypeSafetyDependencyLookupDemo 作为配置类（Configuration Class）
+        applicationContext.register(TypeSafetyDependencyLookupDemo.class);
+        // 启动应用上下文
+        applicationContext.refresh();
+
+        // 演示 BeanFactory#getBean 方法的安全性
+        displayBeanFactoryGetBean(applicationContext);
+        // 演示 ObjectFactory#getObject 方法的安全性
+        displayObjectFactoryGetObject(applicationContext);
+        // 演示 ObjectProvider#getIfAvaiable 方法的安全性
+        displayObjectProviderIfAvailable(applicationContext);
+
+        // 演示 ListableBeanFactory#getBeansOfType 方法的安全性
+        displayListableBeanFactoryGetBeansOfType(applicationContext);
+        // 演示 ObjectProvider Stream 操作的安全性
+        displayObjectProviderStreamOps(applicationContext);
+
+        // 关闭应用上下文
+        applicationContext.close();
+    }
+
+    private static void displayObjectProviderStreamOps(AnnotationConfigApplicationContext applicationContext) {
+        ObjectProvider<User> userObjectProvider = applicationContext.getBeanProvider(User.class);
+        printBeansException("displayObjectProviderStreamOps", () -> userObjectProvider.forEach(System.out::println));
+    }
+
+    private static void displayListableBeanFactoryGetBeansOfType(ListableBeanFactory beanFactory) {
+        printBeansException("displayListableBeanFactoryGetBeansOfType", () -> beanFactory.getBeansOfType(User.class));
+    }
+
+    private static void displayObjectProviderIfAvailable(AnnotationConfigApplicationContext applicationContext) {
+        ObjectProvider<User> userObjectProvider = applicationContext.getBeanProvider(User.class);
+        printBeansException("displayObjectProviderIfAvailable", () -> userObjectProvider.getIfAvailable());
+    }
+
+    private static void displayObjectFactoryGetObject(AnnotationConfigApplicationContext applicationContext) {
+        // ObjectProvider is ObjectFactory
+        ObjectFactory<User> userObjectFactory = applicationContext.getBeanProvider(User.class);
+        printBeansException("displayObjectFactoryGetObject", () -> userObjectFactory.getObject());
+    }
+
+    public static void displayBeanFactoryGetBean(BeanFactory beanFactory) {
+        printBeansException("displayBeanFactoryGetBean", () -> beanFactory.getBean(User.class));
+    }
+
+    private static void printBeansException(String source, Runnable runnable) {
+        System.err.println("==========================================");
+        System.err.println("Source from :" + source);
+        try {
+            runnable.run();
+        } catch (BeansException exception) {
+            exception.printStackTrace();
+        }
+    }
+
+```
+
+6. 内建可查找的依赖
+
+  AbstractApplicationContext 内建可查找的依赖 
+
+| Bean 名称                   | Bean 实例                        | 使用场景                | 备注 |
+| --------------------------- | :------------------------------- | ----------------------- | ---- |
+| environment                 | Environment 对象                 | 外部化配置以及 Profiles |      |
+| systemProperties            | java.util.Properties 对象        | Java 系统属性           |      |
+| systemEnvironment           | java.util.Map 对象               | 操作系统环境变量        |      |
+| messageSource               | MessageSource 对象               | 国际化文案              |      |
+| lifecycleProcessor          | LifecycleProcessor 对象          | Lifecycle Bean 处理器   |      |
+| applicationEventMulticaster | ApplicationEventMulticaster 对象 | Spring 事件广播器       |      |
+| 注解驱动 Spring 应用上<br />下文内建可查找的依赖 |-----|----|--|
+| org.springframework.context.<br />annotation.internal  ConfigurationAnnotationProcessor | ConfigurationClassPostProcessor<br />对象 | 处理 Spring 配置类        | mappeScae激活     |
+| ****.internalAutowired<br />AnnotationProcessor | AutowiredAnnotationProcessor对象 | 处理 @Autowired 以及 @Value注解 |  |
+| **.internalCommon<br />AnnotationBeanPostProcessor | CommonAnnotation<br />BeanPostProcessor对象 | 条件激活）处理 JSR -250 注解如 @PostConstruct 等 |  |
+| internalEventListenerProcessor | EventListenerMethodProcessor对象 | 处理标注 @EventListener 的Spring 事件监听方法 |  |
+| internalEventListenerFactory | DefaultEventListenerFactory对象 | @EventListener 事件监听方法适<br />配为 ApplicationListener |  |
+| internalPersistenceAnnotationProcessor | PersistenceAnnotationBean<br />PostProcessor 对象 | 条件激活）处理JPA 注解场景 |  |
+
+7. 依赖查找中的异常
+
+   BeansException 子类型 
+
+| 异常类型                        | 触发条件（举例）                                 | 场景举例                                         |
+| ------------------------------- | ------------------------------------------------ | ------------------------------------------------ |
+| NoSuchBeanDefinitionException   | 当查找 Bean 不存在于 IoC 容器时                  | BeanFactory#getBean<br />ObjectFactory#getObject |
+| NoUniqueBeanDefinitionException | 类型依赖查找时，IoC 容器存在多<br />个 Bean 实例 | BeanFactory#getBean(Class)                       |
+| BeanInstantiationException      | 当 Bean 所对应的类型非具体类时                   | BeanFactory#getBean                              |
+| BeanCreationException           | 当 Bean 初始化过程中时                           | Bean 初始化方法执行异常                          |
+| BeanDefinitionStoreException    | 当 BeanDefinition 配置元信息非法                 | XML 配置资源无法打开时                           |
+
+​    
+
+## 第六章 依赖注入
+
+1. 依赖注入的模式和类型
+
+模式:
+
+- 手动模式
+  - xml
+  - java注解
+  - API
+- 自动模式 实现官方提供自动关联的方式 按照内建注入的规则
+  - autowiring(自动绑定)
+
+类型:
+
+- setter <property name="" ref="" />
+- 构造器<constructor-arg name="" ref=""/>
+- 字段 @Awtowired User user;
+- 方法 @Awtowired public void user(User user){...};
+- 接口回调 (内建接口)class MyBean implements BeanFactoryAware { .. }
+
+2. 自动绑定 Autowiring
+
+   优点:
+
+   - 自动装配可以大大地减少属性和构造器参数的指派。
+   - 自动装配也可以在解析对象时更新配置
+
+   缺点: 
+
+   - 基础类型的注入无法实现
+   - 准确性方便还是差那么点
+   - Spring容器生成文档的工具可能会不能使用装配
+   - 多个bean的时候,如果没有唯一的bean定义,会抛出异常.或者使用 Primary
+
+   模式:
+
+   | 模式        | 说明                                                         |
+   | ----------- | ------------------------------------------------------------ |
+   | no          | 默认值，未激活Autowiring,需要手动指定依赖注入对象。          |
+   | byName      | 根据被注入属性的名称作为Bean名称进行依赖查找，并将对象设置到该属性。 |
+   | byType      | 根据被注入属性的类型作为依赖类型进行查找，并将对象设置到该属性。 |
+   | constructor | 特殊byType类型，用于构造器参数。                             |
+
+   
+
+3. setter注入
+  - xml
+  - 注解方式
+  - API配置信息
+
+4. 
+
+
+
+
+
+
 
 
 
