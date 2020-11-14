@@ -549,14 +549,72 @@ DefaultListableBeanFactory(最终的实现)
    | byType      | 根据被注入属性的类型作为依赖类型进行查找，并将对象设置到该属性。 |
    | constructor | 特殊byType类型，用于构造器参数。                             |
 
-   
 
 3. setter注入
   - xml
   - 注解方式
   - API配置信息
+```
+setter 的autowiring和注入
+<bean class="com.xs.injection.UserHolder" autowire="byType">
+<!--        替换成 autowiring 模式-->
+<!--        <property name="user" ref="superUser" />-->
+    </bean>
+    构造器注入
+    <bean class="com.xs.injection.UserHolder" autowire="constructor">
+    <!--        替换成 autowiring 模式-->
+    <property name="user" ref="superUser" />
+    </bean>
+```
+4. 构造器注入
 
-4. 
+手动模式:
+- xml
+- API
+- 注解
+
+自动模式:
+
+4. 字段注入
+手动方式:
+- @Atuowired
+- @Resources
+- @Injection(可选)
+5. 方法注入
+ - @Atuowired
+ - @Resources
+ - @Injection(可选)
+ - @Bean 
+
+```java 
+ 	@Autowired
+    private UserHolder userHolder;
+    //    static // @Autowired 会忽略掉静态字段
+
+    @Resource
+    private UserHolder userHolder2;
+    
+    @Autowired
+    public void init1(UserHolder userHolder) {
+        this.userHolder = userHolder;
+    }
+
+    @Resource
+    public void init2(UserHolder userHolder2) {
+        this.userHolder2 = userHolder2;
+    }
+
+    @Bean
+    public UserHolder userHolder(User user) {
+        return new UserHolder(user);
+    }
+```
+6.接口的回调注入
+
+
+
+
+7. 
 
 
 
@@ -588,7 +646,11 @@ DefaultListableBeanFactory(最终的实现)
 
 
 
+```java 
+//todo
+1.DefaultListableBeanFactory 
 
+```
 
 
 beans: 
