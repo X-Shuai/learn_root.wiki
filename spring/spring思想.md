@@ -609,12 +609,45 @@ setter 的autowiring和注入
         return new UserHolder(user);
     }
 ```
-6.接口的回调注入
+6. 接口的回调注入
 
 
+7. 类型的选择
+
+低依赖:构造器注入 (三个参数以内)
+多依赖: setter
+便利性:字段注入
+声明类:方法注入
+
+8.  基础类型注入
+原生类型,boolen char
+标量: Number,Boolean,Enum
+常规类型: Object,String
+Spring 类型: Resources 
+
+9.  注入collection和Map
+
+- 数组类型
+- 集合类型
+10. 限定注入
+
+- @Qualifier注入(指定名称或id) 
+	- @Bean限定注入
+	- 分组限定注入
+- @Qualifier注入
+	- spring cloud @loadBalanced 
+
+11. 延迟注入
+ - ObjectFactory 
+ 	- 单一类型
+ 	- 集合类型
+ - ObjectProvider (推荐)
+ 	- 单一类型
+ 	- 集合类型
+12. 依赖处理的过程
 
 
-7. 
+13. 
 
 
 
