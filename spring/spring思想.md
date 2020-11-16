@@ -646,8 +646,58 @@ Spring 类型: Resources
  	- 集合类型
 12. 依赖处理的过程
 
+- 入口 - DefaultListableBeanFactory#resolveDependency
 
-13. 
+
+```java
+Object resolveDependency(DependencyDescriptor descriptor, @Nullable String requestingBeanName,
+			@Nullable Set<String> autowiredBeanNames, @Nullable TypeConverter typeConverter) throws BeansException;
+
+
+DependencyDescriptor:描述信息
+// DependencyDescriptor ->
+    // 必须（required=true）
+    // 实时注入（eager=true)
+    // 通过类型（User.class）
+    // 字段名称（"user"）
+    // 是否首要（primary = true)
+```
+- 依赖描述符 - DependencyDescriptor
+- 自定绑定候选对象处理器 - AutowireCandidateResolver
+
+DependencyDescriptor
+
+//todo 65
+
+
+13. AtuoWired注入的规则和原理
+
+- 元信息解析
+
+- 依赖查找
+
+- 依赖注入 ,字段 方法
+
+  //todo 66
+
+
+13. JSR330@Inject 
+
+spring 的注解,包含了@inject
+
+   
+14. spring如何实现@Resources @EJB等注解
+
+- 注入注解 java.xml.ws.webServiceRef
+- javax.ejb.ejb
+- java.annotation.Resources 
+
+生命周期的注解
+
+- java.annotation.postConstruct
+- java.annotation.PreDestory
+
+15. 自定义注解注入注解
 
 
 
