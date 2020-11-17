@@ -685,7 +685,7 @@ DependencyDescriptor
 
 spring 的注解,包含了@inject
 
-   
+
 14. spring如何实现@Resources @EJB等注解
 
 - 注入注解 java.xml.ws.webServiceRef
@@ -698,6 +698,117 @@ spring 的注解,包含了@inject
 - java.annotation.PreDestory
 
 15. 自定义注解注入注解
+
+- 自定义注解
+- bean 加上static可以提前注入
+
+
+16. 面试
+
+	1. 多少种注入方式
+	- 构造注入
+	- setter注入
+	- 字段注入
+	- 方法注入
+	- 接口回调注入
+	2. 构造器注入还是setter注入
+	- 依赖注入推荐是使用构造器
+	- setter注入用于可选依赖
+	3. spring依赖的注入的来源
+	//todo
+	
+## 第七章
+
+1. 依赖查找的来源
+ - spring BeanDefinition  <bean  >
+ -  @Bean 
+ -  BeanDefinitionBuilder
+ - 单利对象 API实现
+ - 内建的beandefinition
+
+![image-20201117224713834](..\img\spring\image-20201117224713834.png)
+
+ - 内建的单利对象  
+
+![image-20201117224654440](..\img\spring\image-20201117224654440.png)
+
+2.  注入来源
+ - spring BeanDefinition  <bean  >
+ -  @Bean 
+ -  BeanDefinitionBuilder
+ - 单利对象 API实现
+ - 非spring 容器管理对象
+
+依赖注入会多一个非spring 管理的对象,默认的时候会注入四个对象,
+```java
+
+ // 注入在 postProcessProperties 方法执行，早于 setter注入，也早于 @PostConstruct
+    @Autowired
+    private BeanFactory beanFactory;
+    @Autowired
+    private ResourceLoader resourceLoader;
+    @Autowired
+    private ApplicationContext applicationContext;
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
+
+beanFactory == applicationContext   false
+beanFactory == applicationContext.getBeanFactory()    true
+resourceLoader == applicationContext     true
+ApplicationEventPublisher == applicationContext     true
+```
+
+3.  哪里会管理对象,游离对象(非spring的对象)
+
+![image-20201117224609658](..\img\spring\image-20201117224609658.png)
+
+4.  spring BeanDefinition 注入的顺序实现
+
+//todo
+5.  单例对象与普通spring bean的差异
+
+- 外部不同java 对象 不一定pojo
+-  SingletonBeanReqistry#reaisterSingleton
+-  没有spring 生命周期管理
+-  无法延迟初始化bean
+
+可以实现依赖查找和注入
+6.  非spring 管理的对象的依赖来源 ResolvableDependency
+- 注册 ConfigurableL istableBeanFactory#registerResolvableDependency
+- 没有生命周期
+- 无法延迟初始化
+- 无法通过依赖查找
+7.  外部化配置作为依赖来源
+- @Value 
+
+8.  面试部分
+```
+1. 注入和查找的来源是否相同
+ 不同:查找之力来源与 spring BeanDefinition 及单利对象,为依赖注入还包括 Resolve Dependency 和@value的所有外部化配置
+2. 单利对象在ioc启动后注入
+可以,
+
+3. spring 注入的来源
+Spring BeanDefinition
+单例对象
+Resolveable  Dependency
+@Value的外部化配置 
+
+
+```
+## 第八章 作用域
+1. spring bean的作用域
+
+
+2. 
+
+
+
+
+
+
+
+
 
 
 
