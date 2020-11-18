@@ -13,7 +13,29 @@
 
 常见的模块说明:
 
-//todo
+- context:提供了spring 的核心功能，BeanFactory是spring核心容器的主要组件，
+
+  它通过Ioc把程序的配置和依赖性与实际的代码分开，是整个spring的基础
+
+- core:通过配置文件向spring提供上下文信息，它构建在BeanFactory之上，
+
+  另外增加了国际化和资源访问等功能
+
+- aop:提供了面向方面编程的功能
+
+- orm:spring除了有自己的JDBC以外还提供了对其他ORM框架的支持，如
+
+  Hibernate，都可以和spring进行良好的结合
+
+- dao: 提供了一个简单有效的JDBC应用
+
+- web:提供了简化的处理多部分请求以及把请求参数绑定到域的任务。
+
+- mvc:提供了MVC2模式的实现，也可以和struts良好的集成在一起。
+
+  这七大模块可以单独使用，不需要其他模块的支持
+
+
 
 spring的编程模型:
 
@@ -63,7 +85,20 @@ spring的编程模型:
 
 构造器注入 setter注入
 
-//todo
+构造器:(会被强制调用)
+
+- 依赖不可变,说的就是final关键字
+- 依赖不为空（省去了我们对其检查）
+- 完全初始化的状态,(如有父级会先初始化父类)        
+- 避免了循环依赖                                                                                                                                                                                                       
+
+setter:
+
+setter的调用具有不确定性
+
+字段注入:
+
+可能会导致循环依赖
 
 
 ```
@@ -130,7 +165,7 @@ BeanFactory与ApplicationContext那个才是IOC容器
 	BeanFactory底层 
 	ApplicationContext具有更多的特性, 
 	
-ApplicationContext提供了那些特性: 
+ : 
     面向切面(AOP) 
     配置元信息(Configuration Metadata) 
     资源管理(Resources) 
@@ -358,7 +393,7 @@ bean 为延迟,spring容器返回对象有区别?
 spring bean也可以进行回收,前提是,关闭 上下文, 可能需要强制GC ,可能未被执行(模拟情况)
 ```
 什么是Spring BeanDefinition ? 
-//todo
+spring 中bean的描述,记录bean的元信息,
 Spring容器是怎样管理注册Bean ?
 //todo
 ```
@@ -554,7 +589,7 @@ DefaultListableBeanFactory(最终的实现)
   - xml
   - 注解方式
   - API配置信息
-```
+```xml
 setter 的autowiring和注入
 <bean class="com.xs.injection.UserHolder" autowire="byType">
 <!--        替换成 autowiring 模式-->
@@ -717,7 +752,8 @@ spring 的注解,包含了@inject
 	3. spring依赖的注入的来源
 	//todo
 	
-## 第七章
+
+## 第七章 
 
 1. 依赖查找的来源
  - spring BeanDefinition  <bean  >
