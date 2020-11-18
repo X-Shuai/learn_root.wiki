@@ -829,14 +829,165 @@ Spring BeanDefinition
 单例对象
 Resolveable  Dependency
 @Value的外部化配置 
-
-
 ```
 ## 第八章 作用域
+
 1. spring bean的作用域
 
+- singleton:默认spring bean作用域下,一个beanFactory有且仅有一个实例
+- prototype:每次一来查找和一来注入生成新的bean对象
+- request:在spring bean存储在servletRequest上下文中
+- session :spring bean的HttpSession中
+- application:将spring bean存储在servletContext中
 
-2. 
+
+2. singleton 的作用域
+
+在 普通static 中单利对应的classloader
+
+在spring 中,全局的共享的(BeanFactory中)
+
+singleton和prototype可以共存
+
+
+2. prototype
+
+```java
+默认为:SCOPE_SINGLETON
+CongfigableBeanFactory.SCOPE_PROTOTYPE
+结论一：
+Singleton Bean 无论依赖查找还是依赖注入，均为同一个对象
+Prototype Bean 无论依赖查找还是依赖注入，均为新生成的对象
+
+结论二：
+如果依赖注入集合类型的对象，Singleton Bean 和 Prototype Bean 均会存在一个
+Prototype Bean 有别于其他地方的依赖注入 Prototype Bean
+
+结论三：
+无论是 Singleton 还是 Prototype Bean 均会执行初始化方法回调  (Prototype 脱离了spring 的管理,不能进行销毁,)
+不过仅 Singleton Bean 会执行销毁方法回调
+
+ @Bean
+    // 默认 scope 就是 "singleton"
+    public static User singletonUser() {
+        return createUser();
+    }
+
+    @Bean
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    public static User prototypeUser() {
+        return createUser();
+    }
+
+    private static User createUser() {
+        User user = new User();
+        user.setId(System.nanoTime());
+        return user;
+    }
+
+    @Autowired
+    @Qualifier("singletonUser")
+    private User singletonUser;
+
+    @Autowired
+    @Qualifier("singletonUser")
+    private User singletonUser1;
+
+    @Autowired
+    @Qualifier("prototypeUser")
+    private User prototypeUser;
+
+    @Autowired
+    @Qualifier("prototypeUser")
+    private User prototypeUser1;
+
+    @Autowired
+    @Qualifier("prototypeUser")
+    private User prototypeUser2;
+
+    @Autowired
+    private Map<String, User> users;
+    
+     public static void main(String[] args) {
+
+        // 创建 BeanFactory 容器
+        AnnotationConfigApplicationContext applicationContext = new AnnotationConfigApplicationContext();
+        // 注册 Configuration Class（配置类） -> Spring Bean
+        applicationContext.register(BeanScopeDemo.class);
+        // 启动 Spring 应用上下文
+        applicationContext.refresh();
+          scopedBeansByLookup(applicationContext);
+
+        scopedBeansByInjection(applicationContext);
+
+        // 显示地关闭 Spring 应用上下文
+        applicationContext.close();
+        
+        }
+        private static void scopedBeansByLookup(AnnotationConfigApplicationContext applicationContext) {
+
+        for (int i = 0; i < 3; i++) {
+            // singletonUser 是共享 Bean 对象
+            User singletonUser = applicationContext.getBean("singletonUser", User.class);
+            System.out.println("singletonUser = " + singletonUser);
+            // prototypeUser 是每次依赖查找均生成了新的 Bean 对象
+            User prototypeUser = applicationContext.getBean("prototypeUser", User.class);
+            System.out.println("prototypeUser = " + prototypeUser);
+        }
+    }
+
+    private static void scopedBeansByInjection(AnnotationConfigApplicationContext applicationContext) {
+        BeanScopeDemo beanScopeDemo = applicationContext.getBean(BeanScopeDemo.class);
+
+        System.out.println("beanScopeDemo.singletonUser = " + beanScopeDemo.singletonUser);
+        System.out.println("beanScopeDemo.singletonUser1 = " + beanScopeDemo.singletonUser1);
+
+        System.out.println("beanScopeDemo.prototypeUser = " + beanScopeDemo.prototypeUser);
+        System.out.println("beanScopeDemo.prototypeUser1 = " + beanScopeDemo.prototypeUser1);
+        System.out.println("beanScopeDemo.prototypeUser2 = " + beanScopeDemo.prototypeUser2);
+
+        System.out.println("beanScopeDemo.users = " + beanScopeDemo.users);
+    }
+
+    
+
+```
+
+
+3. request的bean的作用域
+
+//todo
+4. session的作用域
+
+//todo
+5. application的作用域
+
+
+6. 自定义bean的作用域
+实现 :org.springframework.beans.factory.config.Scope
+//todo
+7. spring Cloud RefreshScope的实现
+//todo
+8.  面试题
+
+```
+1.Spring內建的Bean作用域有几种? 
+ 设计模式方面:singleton和prototype
+ web的方式:request session application websocket的方式
+ 2. singleton bean 是否在一个应用中分是唯一的
+ 不是.singleton bean在ioc容器(BeanFactory)中是唯一的,一个应用中存在层级的BeanFactory
+ 静态字段中为static相对于classloader是唯一的
+```
+
+
+## 第九章:
+
+ 
+
+
+
+
+
 
 
 
@@ -878,7 +1029,10 @@ Resolveable  Dependency
 
 ```java 
 //todo
-1.DefaultListableBeanFactory 
+1.DefaultListableBeanFactory   相关的实现
+2.Resolvable Dependency 是什么样的存在
+3.ioc的依赖查找过程, 与注入的区别
+4.层次级的BeanFactory
 
 ```
 
