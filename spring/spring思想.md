@@ -979,9 +979,117 @@ Prototype Bean 有别于其他地方的依赖注入 Prototype Bean
  静态字段中为static相对于classloader是唯一的
 ```
 
-
 ## 第九章:
 
+1. bean 的元信息的配置
+
+   1. 面向资源 (xml,properties ,)
+   2. 注解
+   3. api
+
+   资源解析器,BeanDefinitionReader解析 xml BeanDefinitionParser ,注解AnnotationBeanDefinitionReader
+
+   beanFactory中名称的实现 BeanNameGenerator,注解方式 AnnotationBeanNameGenerator
+
+2. bean的注册
+
+   1. 注册BeanDefinitionRegister 接口
+
+3. BeanDefinition的合并
+
+   1. 父子BeanDefinition合并
+      1. 当前BeanDefinition 
+      2. 层次级beanDefinition
+//todo 
+4. spring bean  Class加载
+	Classloader
+//todo
+5. bean的实例化绕了
+
+
+实例化三段:前阶段, InstantiationAwareBeanPostProcessor#postProcessBeforelnstantiation,实例化前的前置操作
+
+6. 实例化阶段
+	1. 传统的实例化,
+	2. 依赖注入,构造器方式注入
+
+//cgLib
+
+7. 实例化之后的操作
+	1. bean属性赋值的操作(判断是否赋值)
+
+8. 属性赋值前的阶段
+	属性赋值前回调.
+
+9. Aware 接口回调.接口回调顺序
+	子类的扩展接口,
+
+10. bean的初始化前
+
+bean的初始化前,完成实例化,赋值(赋值前,和赋值后),Bean Aware接口回调 , BeanPostProcessor,
+11. bean初始化的阶段
+ - @postConstruct 
+ - InitializingBean 接口的afterPropertiesSet()
+ - 自定义初始化
+
+12. 初始化后阶段
+
+//todo 
+13. 初始化完成后
+
+
+14. 销毁前阶段 和销毁阶段
+  DestructionAwareBeanPostProcessortpostProcessBeforeDestruction
+  
+  //初始化和销毁的三种方式及相关顺序执行
+16. Bean垃圾回收
+	1. 关闭spring 容器
+	2. 执行Gc
+	3. spring Bean 覆盖finalized()回调,(确认一下是否被回调)
+17. 相关面试题
+```java
+
+1. BeanPostProcessor的使用场景有哪些?
+答: BeanPostProcessor提供Spring Bean初始化前和初始化后的生命周期回调，分别对应postProcessBeforelnitialization以及postProcessAfterlnitialization方法，允许对关心的Bean进行扩展,甚至是替换。
+其中，ApplicationContext 相关的Aware回调也是基于BeanPostProcessor实现，即ApplicationC ContextAwareProcessor
+
+2.  BeanFactoryPostProcessor 与 BeanPostProcessor 的区别 
+答：BeanFactoryPostProcessor 是 Spring BeanFactory  （实际为ConfigurableListableBeanFactory） 的后置处理器，用于扩展BeanFactory，或通过 BeanFactory 进行依赖查找和依赖注入。 
+而 BeanPostProcessor 则直接与BeanFactory 关联，属于 N 对 1 的关系。 
+加分项：BeanFactoryPostProcessor 必须有 Spring ApplicationContext  
+执行，BeanFactory 无法与其直接交互。 
+
+3. BeanFactory 是怎样处理 Bean 生命周期？ 
+BeanFactory 的默认实现为 DefaultListableBeanFactory，其中 Bean生命周期与方法映射如下： 
+•   BeanDefinition 注册阶段 - registerBeanDefinition 
+•   BeanDefinition 合并阶段 - getMergedBeanDefinition 
+•   Bean 实例化前阶段 - resolveBeforeInstantiation 
+•   Bean 实例化阶段 - createBeanInstance 
+•   Bean 初始化后阶段 - populateBean 
+•   Bean 属性赋值前阶段 - populateBean 
+•   Bean 属性赋值阶段 - populateBean 
+•   Bean Aware 接口回调阶段 - initializeBean 
+•   Bean 初始化前阶段 - initializeBean 
+•   Bean 初始化阶段 - initializeBean 
+•   Bean 初始化后阶段 - initializeBean 
+•   Bean 初始化完成阶段 - preInstantiateSingletons 
+•   Bean 销毁前阶段 - destroyBean 
+•   Bean 销毁阶段 - destroyBean 
+```
+
+## 第十章 spring配置元信息
+
+1. spring 的配置元信息
+-  bean 配置元信息 BeanDefinition,bean的元信息
+-  bean的元信息 propertyValue 属性的元信息
+-  容器的配置元信息
+-  外部化配置 propertySource
+-  profile (3.1) 环境配置信息
+2.spring Bean 的配置元信息
+3.spring 容器的配置元信息
+4.xml装载spring bean的元信息
+
+ 
  
 
 
@@ -1033,6 +1141,10 @@ Prototype Bean 有别于其他地方的依赖注入 Prototype Bean
 2.Resolvable Dependency 是什么样的存在
 3.ioc的依赖查找过程, 与注入的区别
 4.层次级的BeanFactory
+5.BeanDefinition合并
+6.AbstractAutowireCapableBeanFactory 创建bean,流程?
+7.实例化的流程,容器扫描到所有的bean对象,实例化成为一个集合,再依赖关系完成注入(纯属猜测,验证)
+8.实例化各流程中监听实现方式,
 
 ```
 
