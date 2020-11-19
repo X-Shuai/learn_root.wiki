@@ -1039,8 +1039,8 @@ bean的初始化前,完成实例化,赋值(赋值前,和赋值后),Bean Aware接
 
 
 14. 销毁前阶段 和销毁阶段
-  DestructionAwareBeanPostProcessortpostProcessBeforeDestruction
-  
+    DestructionAwareBeanPostProcessortpostProcessBeforeDestruction
+
   //初始化和销毁的三种方式及相关顺序执行
 16. Bean垃圾回收
 	1. 关闭spring 容器
@@ -1080,17 +1080,49 @@ BeanFactory 的默认实现为 DefaultListableBeanFactory，其中 Bean生命周
 ## 第十章 spring配置元信息
 
 1. spring 的配置元信息
+
 -  bean 配置元信息 BeanDefinition,bean的元信息
+
 -  bean的元信息 propertyValue 属性的元信息
+
 -  容器的配置元信息
+
 -  外部化配置 propertySource
+
 -  profile (3.1) 环境配置信息
-2.spring Bean 的配置元信息
-3.spring 容器的配置元信息
-4.xml装载spring bean的元信息
+
+2. spring Bean 的配置元信息
+Bean的配置信心Definition
+- GenericBeanDefinition:通用型BeanDefinition
+- RootBeanDefinition: 无Parent的BeanDefinition或者合并后的BeanDefinition
+- AnnotatedBeanDefinition:注解标注的BeanDefinition
+
+3.spring bean的属性元信息
+
+Bean的属性元信息, PropertyValues
+- 可修改的实现 MutablePropertyValues
+- 元素成员 PropertyValues
+- Bean属性上下问存储 AttributeAccessor
+- Bean元信息 BeanMetadataElement
+
+BeanDefinitionBuilder.genericBeanDefinition( xx.class)
+4.    spring 容器的配置元信息.    
+
+//todo
+
+
+xml的beans的相关信息
+
+
+
+
+
+bean的头成对出现, 默认值的呈现
+
+4.  xml装载spring bean的元信息
 
  
- 
+
 
 
 
