@@ -1106,20 +1106,86 @@ Bean的属性元信息, PropertyValues
 - Bean元信息 BeanMetadataElement
 
 BeanDefinitionBuilder.genericBeanDefinition( xx.class)
-4.    spring 容器的配置元信息.    
+4.    xml装载spring bean的元信息
 
-//todo
+| beans 元素属性              | 默认值         | 使用场景                                                     |
+| --------------------------- | -------------- | ------------------------------------------------------------ |
+| profile                     | null  （留空） | Spring Profiles 配置值                                       |
+| default-lazy-init           | default        | 当 outter beans “default-lazy-init” 属性存在时，继承该值，否则为 “false” |
+| default-merge               | default        | 当 outter beans “default-merge” 属性存在时，继承该值，否则为  “false” |
+| default-autowire            | default        | 当 outter beans “default-autowire” 属性存在时，继承该值，否则为 “no” |
+| default-autowire-candidates | null  （留空） | 默认 Spring Beans 名称 pattern                               |
+| default-init-method         | null  （留空） | 默认 Spring Beans 自定义初始化方法                           |
+| default-destroy-method      | null  （留空） | 默认 Spring Beans 自定义销毁方法                             |
 
 
 xml的beans的相关信息
 
-
-
-
-
 bean的头成对出现, 默认值的呈现
 
-4.  xml装载spring bean的元信息
+xml的配置元信息:应用上下文
+
+| xml元素                          | 使用场景                                      |
+| -------------------------------- | --------------------------------------------- |
+| <context:annotation-config />    | 激活 Spring 注解驱动                          |
+| <context:component-scan />       | Spring @Component 以及自定义注解扫描          |
+| <context:load-time-weaver />     | 激活 Spring LoadTimeWeaver                    |
+| <context:mbean-export />         | 暴露 Spring Beans 作为 JMX Beans              |
+| <context:mbean-server />         | 将当前平台作为 MBeanServer                    |
+| <context:property-placeholder /> | 加载外部化配置资源作为 Spring 属性配置        |
+| <context:property-override />    | 利用外部化配置资源覆盖 Spring 属性值          |
+| <beans:beans />                  | 单 XML 资源下的多个 Spring Beans 配置         |
+| <beans:bean />                   | 单个 Spring Bean 定义（BeanDefinition）配置   |
+| <beans:alias />                  | 为 Spring Bean 定义（BeanDefinition）映射别名 |
+| <beans:import />                 | 加载外部 Spring XML 配置资源                  |
+
+4.  properties装载spring bean的元信息
+
+| properties属性                          | 使用场景                                      |
+| -------------------------------- | --------------------------------------------- |
+|  (class)     | Bean 类全称限定名                          |
+| (abstract)      |  是否为抽象的 BeanDefinition          |
+| (parent)     | 指定 parent BeanDefinition 名称                   |
+|  (lazy-init)        |是否为延迟初始化             |
+| (ref)        | 引用其他 Bean 的名称                    |
+| (scope)        | 设置 Bean 的 scope 属性                     |
+| ${n}         | n 表示第 n+1 个构造器参数                    |
+
+
+```java
+# User BeanDefinition 定义
+user.(class) =[class名称]
+
+# <property name="id" value="1"/>
+user.id = 1
+
+# <property name="name" value="xs-shuai"/>
+user.name = xs-shuai
+
+# <property name="city" value="HANGZHOU"/>
+user.city = HANGZHOU
+
+# <property name="workCities" value="BEIJING,HANGZHOU"/>
+user.workCities = BEIJING,HANGZHOU
+
+# <property name="lifeCities">
+## <list>
+## <value>BEIJING</value>
+## <value>SHANGHAI</value>
+##</list>
+# </property>
+user.lifeCities = BEIJING,SHANGHAI
+
+# <property name="configFileLocation" value="classpath:/META-INF/user-config.properties"/>
+user.configFileLocation = classpath:/META-INF/user-config.properties
+```
+
+4.  spring的注解装配spring Bean元信息
+
+
+
+
+5.  
 
  
 
