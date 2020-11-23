@@ -1184,9 +1184,103 @@ user.configFileLocation = classpath:/META-INF/user-config.properties
 
 
 
+| spring 注解 | 场景说明 | 起始版本 |
+| ----------- | -------- | -------- |
+| @Repository | 数据仓储模式注解 |  2.0|
+| @Component | 通用组件模式注解 | 2.5|
+| @Service | 服务模式注解 | 2.5 |
+| @Controller | Web 控制器模式注解 | 2.5 |
+| @Configuration | 配置类模式注解 | 3.0 |
+| @Bean | 替换 XML 元素 <bean> | 3.0 |
+| @DependsOn | 替代 XML 属性 <bean depends-on="..."/>  |  3.0 |
+| @Lazy | 替代 XML 属性 <bean lazy-init="truefalses" /> |  |
+| @Primary | 替换 XML 元素 <bean primary="true false" /> | |
+| @Role | 替换 XML 元素 <bean role="..." /> |  3.1 |
+| @Lookup | 替代 XML 属性 <bean lookup-method="...">  | 4.1 |
+| @Autowired |  Bean 依赖注入，支持多种依赖查找方式  | 2.5 |
+| @Qualifier  | 细粒度的 @Autowired 依赖查找 |  2.5 |
+| @Resource |  类似于 @Autowired |  2.5 |
+| @Inject  | 类似于 @Autowired   | 2.5 |
+| @Profile  | 配置化条件装配 |  3.1 |
+| @Conditional  | 编程条件装配  | 4.0 |
+| @PostConstruct  | 替换 XML 元素 <bean init-method="..." /> 或InitializingBean  | 2.5 |
+| @PreDestroy  | 替换 XML 元素 <bean destroy-method="..." /> 或DisposableBean |  2.5 |
 
-5.  
+5.  xml的底层实现
+XmlBeanDefinitionReader
+```
+1.解析资源,
+2.BeanDefinitionDocumentReader 
+- 解析java Dom
+- BeanDefinition解析 BeanDefinitionParserDelegate
+- BeanDefinition注册 BeanDefinitionRegistry
+```
 
+xml,properties的实现
+
+6.  properties的配置源信息的底层实现
+PropertiesBeanDefinitionReader
+```
+资源 
+	- 字节流 Resources
+	- 字符流 EncodedResources
+底层:
+	- 存储.java.util.properties
+	- BeanDefinition 解析
+	- BeanDefinition注册 BeanDefinitionRegister
+```
+7. 注解的底层实现
+AnnotationBeanDefinitionReader
+```
+资源: java.lang.class
+底层:
+- 条件评估 CondictionEvaluator
+- Bean范围解析 ScopeMetaDataResolver
+- BeanDefinition解析 内部API
+- BeanDefinition处理 AnnotationConfigUtils.processCommonDefinitionAnnotations
+- BeanDefinition注册 BeanDefinitionRegister
+
+```
+8.  xml的装载ioc的容器配置源信息
+
+| 命名空间 | 所属模块 | Schema 资源 URL |
+| ----------- | -------- | -------- |
+| beans   | spring-beans |  https://www.springframework.org/schema/beans/spring-beans.xsd |
+| context |     spring-context |  https://www.springframework.org/schema/context/springcontext.xsd |
+| aop    | spring-aop | https://www.springframework.org/schema/aop/spring-aop.xsd |
+| tx      |  spring-tx |  https://www.springframework.org/schema/tx/spring-tx.xsd |
+| util   |  spring-beans |  https://www.springframework.org/schema/util/spring-util.xsd |
+| tool |     spring-beans | https://www.springframework.org/schema/tool/spring-tool.xsd |
+
+tx:事务 
+9.  注解的ioc的配置信息
+
+| spring 注解 | 场景说明 | 起始版本 |
+| ----------- | -------- | -------- |
+| @ImportResource | 替换 XML 元素 <import> | 3.0|
+| @Import 导入| Configuration Class | 3.0|
+| @ComponentScan | 扫描指定 package 下标注 Spring 模式注解的类| 3.1|
+| @PropertySource   |  配置属性抽象 PropertySource 注解 |   3.1 |
+| @PropertySources|  @PropertySource 集合注解    | 4.0 |
+
+主要是基于反射或者classloader来实现的
+
+10.  外部化配置
+11.  yaml格式
+
+12. 面试题
+
+```
+1. 常见的xml Schema
+2. spring 的配置源信息
+- Bean 配置元信息：通过媒介（如 XML、Proeprties 等），解析 BeanDefinition
+- IoC 容器配置元信息：通过媒介（如 XML、Proeprties 等），控制 IoC 容器行为，
+比如注解驱动、AOP 等
+- 外部化配置：通过资源抽象（如 Proeprties、YAML 等），控制 PropertySource
+- Spring Profile：通过外部化配置，提供条件分支流程
+
+```
+## 第十一章
  
 
 
@@ -1243,6 +1337,7 @@ user.configFileLocation = classpath:/META-INF/user-config.properties
 6.AbstractAutowireCapableBeanFactory 创建bean,流程?
 7.实例化的流程,容器扫描到所有的bean对象,实例化成为一个集合,再依赖关系完成注入(纯属猜测,验证)
 8.实例化各流程中监听实现方式,
+9.相关注解
 
 ```
 
