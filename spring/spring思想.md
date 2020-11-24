@@ -1280,8 +1280,66 @@ tx:事务
 - Spring Profile：通过外部化配置，提供条件分支流程
 
 ```
-## 第十一章
+## 第十一章 资源管理
+// todo 跳过
+1. 动机
+
+ spring的资源管理强大,扩展复杂,存储方式不统一
  
+2. java 标准的资源管理
+
+//todo
+3. spring 的资源接口 
+
+## 第十二章  国际化
+1. 国际化的使用场景
+ - 普通的国际化文案
+ - Bean Validation   校验国际化文案
+ - web站点页面渲染
+ - web mvc的错误消息提示
+2. 国际化接口
+
+- 接口  org.springframework.context.MessageSource
+- 概念 :文案模板编码 code ,文件模板参数 args 区域 locale
+3. 层次性
+- 接口实现 java.util.ResourcesBundle
+- properties 资源实现, java.util.PropertiesResourcesBundle
+- 例举实现  java.util.ListResourcesBubdle
+4. 文本格式化 
+
+核心接口 java.text.messageFormat
+5. MessageSource 开箱即用
+ResourcesBunde 与MessageFormat 组合
+可重载的Properties 与MessageFormat 组合实现
+
+6.  spring boot中的MessageSource
+
+- AbstractApplicationApplication也是 MessageSource的实现
+- spring boot 的外部化配置简化了MessageBean 的构建 
+
+7.  面试相关
+```java
+
+Spring 国际化接口有哪些？
+• 核心接口 - MessageSource
+• 层次性接口 - org.springframework.context.HierarchicalMessageSource 
+
+
+Spring 有哪些 MessageSource 內建实现？
+org.springframework.context.support.ResourceBundleMessageSource
+• org.springframework.context.support.ReloadableResourceBundleMessageSource
+• org.springframework.context.support.StaticMessageSource
+• org.springframework.context.support.DelegatingMessageSource
+
+如何实现配置自动更新 MessageSource？
+主要技术
+• Java NIO 2：java.nio.file.WatchService
+• Java Concurrency : java.util.concurrent.ExecutorService
+• Spring：org.springframework.context.support.AbstractMessageSource
+
+```
+## 第十三章 校验 
+
 
 
 
