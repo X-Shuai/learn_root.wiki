@@ -1285,7 +1285,7 @@ tx:事务
 1. 动机
 
  spring的资源管理强大,扩展复杂,存储方式不统一
- 
+
 2. java 标准的资源管理
 
 //todo
@@ -1339,6 +1339,41 @@ org.springframework.context.support.ResourceBundleMessageSource
 
 ```
 ## 第十三章 校验 
+
+1. 使用场景 
+
+- 常规校验(Validator)
+- 数据绑定(DataBinder)
+- 参数绑定 (WebDataBinder)
+- MVC/webflux处理方法参数校验
+
+2. validator
+
+   上下文中只存在一个,
+
+3. Errors错误文案
+
+## 第十四章 数据绑定
+
+
+
+1. 数据绑定
+2. beanWrapper
+3. beans与BeanWrapper的区别
+4. 面试题
+```
+Spring 数据绑定 API 是什么 
+- org.springframework.validation.DataBinder
+
+BeanWrapper 与 JavaBeans 之间关系是？
+- Spring 底层 JavaBeans 基础设施的中心化接口
+```
+
+## 第十五章 类型转换
+1. 类型转换的实现
+
+
+2. 
 
 
 
