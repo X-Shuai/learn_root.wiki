@@ -1281,15 +1281,32 @@ tx:事务
 
 ```
 ## 第十一章 资源管理
-// todo 跳过
+
 1. 动机
 
  spring的资源管理强大,扩展复杂,存储方式不统一
 
-2. java 标准的资源管理
+接口 :org.springframework.core.io.Resource
 
-//todo
-3. spring 的资源接口 
+```java
+public interface Resource extends InputStreamSource {    
+    boolean exists();
+    default boolean isReadable() { return this.exists();} 
+    default boolean isOpen() { return false;} 
+    default boolean isFile() {return false;}
+    URL getURL() throws IOException;
+    URI getURI() throws IOException;
+    File getFile() throws IOException; 
+  default ReadableByteChannel readableChannel() throws IOException {return Channels.newChannel(this.getInputStream()); }
+  long contentLength() throws IOException; 
+  long lastModified() throws IOException;
+  Resource createRelative(String var1) throws IOException;  
+  @Nullable    String getFilename(); 
+  String getDescription();}
+
+```
+
+结构图![Resource](../img/spring/Resource.png)
 
 ## 第十二章  国际化
 1. 国际化的使用场景
