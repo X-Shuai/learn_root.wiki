@@ -1392,6 +1392,53 @@ BeanWrapper 与 JavaBeans 之间关系是？
 
 2. 
 
+## 第十六章 泛型
+
+
+
+## 第十七章 事件
+
+1. java 中的事件监听编程模型
+
+   设计模式 观察者模式
+
+   - 可观察者对象 消息发送者 java.util.Observeable
+   - 观察者 java.util.Observe
+
+   标准化接口,
+
+   - 事件对象java.util.EventObject
+   - 事件监听器 java.util.EventListener 
+
+2. 面向接口的事件监听
+ //todo
+ 
+3. 面向注解的监听器
+  //todo
+
+4. spring的标准事件
+  //todo
+  applicationEvent 
+
+5. 基于接口的spring 时间监听器
+
+基于 java.util.EventListener
+
+- 扩展接口 org.springfr amework. context.ApplicationListener
+- 设计特点:单一类型事件处理
+- 处理方法: onApplicationEvent(ApplicationEvent)
+- 事件类型: org.springfr amewor k. context. ApplicationEvent
+
+
+
+6. 基于注解的spring事件监听
+
+Spring 的注解 
+
+7. 事件发布
+8. spring的内建事件
+9. 
+
 
 
 
