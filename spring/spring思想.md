@@ -1437,8 +1437,28 @@ Spring 的注解
 
 7. 事件发布
 8. spring的内建事件
-9. 
+9. 面试部分
+```
+Spring同步和异步事件处理的使用场景?
+- Spring同步事件-绝大多数Spring使用场景，如ContextRefreshedEvent
+- Spring异步事件-主要@EventListener与@Asyc配合,实现异步处理，不阻塞主线程，比如长时间的数据计算任务等。不要轻易调整SimpleApplicationEventMulticaster中关联的taskExecutor对象，除非使用者非常了解Spring事件机制，否则容易出现异常行为。
+```
+## 第十八章 注解 
 
+1. 注解的模式分类
+
+//todo
+2. 注解编程模型
+
+- 元注解
+- spring 注解
+- spring 组合注解
+- spring 注解属性别名和覆盖
+3. 元注解 
+4. spring 的模式注解
+@component  与xml中的<context:component-scan /> 相似
+派生 : 
+5. 
 
 
 
