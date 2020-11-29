@@ -1412,13 +1412,13 @@ BeanWrapper 与 JavaBeans 之间关系是？
 
 2. 面向接口的事件监听
  //todo
- 
+
 3. 面向注解的监听器
-  //todo
+    //todo
 
 4. spring的标准事件
-  //todo
-  applicationEvent 
+    //todo
+    applicationEvent 
 
 5. 基于接口的spring 时间监听器
 
@@ -1443,7 +1443,7 @@ Spring同步和异步事件处理的使用场景?
 - Spring同步事件-绝大多数Spring使用场景，如ContextRefreshedEvent
 - Spring异步事件-主要@EventListener与@Asyc配合,实现异步处理，不阻塞主线程，比如长时间的数据计算任务等。不要轻易调整SimpleApplicationEventMulticaster中关联的taskExecutor对象，除非使用者非常了解Spring事件机制，否则容易出现异常行为。
 ```
-## 第十八章 注解 
+## 第十八章 注解
 
 1. 注解的模式分类
 
@@ -1457,8 +1457,66 @@ Spring同步和异步事件处理的使用场景?
 3. 元注解 
 4. spring 的模式注解
 @component  与xml中的<context:component-scan /> 相似
-派生 : 
-5. 
+派生 :  多层次的派生
+5. 组合注解
+
+多个注解的组合
+
+6. 注解的别名
+
+@Aliasforr
+
+7. Enable 模块驱动
+8. 条件注解
+9. 面试
+
+```
+spring 的模式注解
+@org.springframework.stereotype.Component
+@org.springframework.stereotype.Repository
+@org.springframework.stereotype.Service
+@org.springframework.stereotype.Controller
+@org.springframework.context.annotation.Configuration
+```
+
+
+
+## 第十九章 抽象
+
+1. Environment接口的使用场景
+
+- 属性的占位符
+- 用于spring 的配置类型
+- 用于存储spring 配置属性源
+- 用于profile状态的维护
+
+2. 占位符
+3. 条件配置 Spring Profiles
+
+在spring 中的 --spring.profiles.active 可以切换
+
+4. spring 4中重构
+5. 注入Environment
+6. @Value 的实现
+
+```java
+org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor
+```
+
+7. String类型的转换
+8. @Value 的应用
+9. 配置属性源
+
+10. 面试
+
+    ```
+    spring Environment的接口
+    profileSourece的优先级
+    ```
+
+## 第二十章 spring 应用上下文的准备阶段
+
+1. 启动的准备阶段
 
 
 
@@ -1515,6 +1573,7 @@ Spring同步和异步事件处理的使用场景?
 7.实例化的流程,容器扫描到所有的bean对象,实例化成为一个集合,再依赖关系完成注入(纯属猜测,验证)
 8.实例化各流程中监听实现方式,
 9.相关注解
+10.Aware回调
 
 ```
 
