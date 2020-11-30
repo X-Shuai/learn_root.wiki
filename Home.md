@@ -44,6 +44,20 @@
 
 - [ ] elasticSearch
 
+----
+
+# todo
+
+- [ ] spring 思想
+
+- [ ] redis
+
+- [ ] 分布式总结
+
+- [ ] 中间件(MQ,kafuka)
+
+
+
 github :https://github.com/X-Shuai  
 giteen:https://gitee.com/codeingshuai  
 个人网站: http://xs-shuai.com/  
