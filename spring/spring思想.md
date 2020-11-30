@@ -1516,7 +1516,303 @@ org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcesso
 
 ## 第二十章 spring 应用上下文的准备阶段
 
-1. 启动的准备阶段
+
+
+```java
+public void refresh() throws BeansException, IllegalStateException {
+		synchronized (this.startupShutdownMonitor) {
+			//1. 准备阶段
+			prepareRefresh();//
+
+			//2. 创建阶段
+			ConfigurableListableBeanFactory beanFactory = obtainFreshBeanFactory();
+
+			//3. 准备阶段
+			prepareBeanFactory(beanFactory);
+
+			try {
+				//4. BeanFactory后置阶段   由子类进行覆盖
+				postProcessBeanFactory(beanFactory);
+
+				// 5. 调用BeanFactoryPostProcessor或BeanDefinitionRegistry后置处理方法
+               	//  注册LoadTimeWeaverAwareProcessor对象
+				invokeBeanFactoryPostProcessors(beanFactory);
+
+				// 6. BeanFatory 处理 
+				registerBeanPostProcessors(beanFactory);
+
+				// 7. 初始化内建Bean MessageSource  提前准备 或者委派父类 
+				initMessageSource();
+
+				// 8. 事件发布器 
+				initApplicationEventMulticaster();
+
+				// 9. 上下文的刷新阶段
+				onRefresh();
+
+				// 10. 事件监听器
+				registerListeners();
+
+				// 11. 初始化完成
+				finishBeanFactoryInitialization(beanFactory);
+
+				// Last step: publish corresponding event.
+				finishRefresh();
+			}
+
+			catch (BeansException ex) {
+				if (logger.isWarnEnabled()) {
+					logger.warn("Exception encountered during context initialization - " +
+							"cancelling refresh attempt: " + ex);
+				}
+
+				destroyBeans();
+
+			
+				cancelRefresh(ex);
+
+			
+				throw ex;
+			}
+
+			finally {
+			
+				resetCommonCaches();
+			}
+		}
+	}
+```
+
+
+
+1. 启动的准备阶段   prePareRefresh
+
+```java
+protected void prepareRefresh() {
+		// 1.记录启动时间
+		this.startupDate = System.currentTimeMillis();
+    //2. 状态表示符
+		this.closed.set(false);
+		this.active.set(true);
+		if (logger.isDebugEnabled()) {
+			if (logger.isTraceEnabled()) {
+				logger.trace("Refreshing " + this);
+			}
+			else {
+				logger.debug("Refreshing " + getDisplayName());
+			}
+		}
+    //初始化 PropertySources
+		initPropertySources();
+    //校验environment中的属性
+		getEnvironment().validateRequiredProperties();
+		
+		if (this.earlyApplicationListeners == null) {
+			this.earlyApplicationListeners = new LinkedHashSet<>(this.applicationListeners);
+		}
+		else {
+			//初始化时间监听器集合 
+			this.applicationListeners.clear();
+			this.applicationListeners.addAll(this.earlyApplicationListeners);
+		}
+	//初始化事件集合
+		this.earlyApplicationEvents = new LinkedHashSet<>();
+	}
+```
+
+2. BeanFactory创建阶段 obtainFreshBeanFactory()
+
+   ```java
+   refreshBeanFactory();
+   getBeanFactory();
+   ```
+
+```java
+protected final void refreshBeanFactory() throws BeansException {
+    //1. 销毁或关闭BeanFactory 在存在的情况下
+		if (hasBeanFactory()) {
+			destroyBeans();
+			closeBeanFactory();
+		}
+		try {
+            //创建BeanFactory    这里值的关注一下 
+            //设置是否允许BeanDefinition的重复定义 customizeBeanFactory(DefaultListableBea nFactory)
+            //设置是否允许循环引用(依赖)
+			DefaultListableBeanFactory beanFactory = createBeanFactory();
+            
+			beanFactory.setSerializationId(getId());
+            
+			customizeBeanFactory(beanFactory);
+            //xml的加载方式和注解的加载方式不同
+			loadBeanDefinitions(beanFactory);
+            //关联到上下文中
+			synchronized (this.beanFactoryMonitor) {
+				this.beanFactory = beanFactory;
+			}
+		}
+		catch (IOException ex) {
+			throw new ApplicationContextException("I/O error parsing bean definition source for " + getDisplayName(), ex);
+		}
+	}
+//返回 getBeanFactory();  
+```
+
+3. 准备阶段
+
+   ```java
+   protected void prepareBeanFactory(ConfigurableListableBeanFactory beanFactory) {
+   		//1. 关联classloader ,外部化的 需要使用class 来关联,
+   		beanFactory.setBeanClassLoader(getClassLoader());
+       //2. 设置Bean表达式处理器
+   		beanFactory.setBeanExpressionResolver(new                 StandardBeanExpressionResolver(beanFactory.getBeanClassLoader()));
+       //添加 PropertyEditorRegistrar实现  
+   		beanFactory.addPropertyEditorRegistrar(new ResourceEditorRegistrar(this, getEnvironment()));
+   
+   		// 添加Aware回调接口 BeanPostProcessor 实现 
+   		beanFactory.addBeanPostProcessor(new ApplicationContextAwareProcessor(this));
+       //忽略Aware 回调接口作为依赖注入接口
+   		beanFactory.ignoreDependencyInterface(EnvironmentAware.class);
+   		beanFactory.ignoreDependencyInterface(EmbeddedValueResolverAware.class);
+   		beanFactory.ignoreDependencyInterface(ResourceLoaderAware.class);
+   		beanFactory.ignoreDependencyInterface(ApplicationEventPublisherAware.class);
+   		beanFactory.ignoreDependencyInterface(MessageSourceAware.class);
+   		beanFactory.ignoreDependencyInterface(ApplicationContextAware.class);
+   
+   	//注册 BeanFactory  ResourceLoader ApplicationEventPublisher ApplicationContext
+   		beanFactory.registerResolvableDependency(BeanFactory.class, beanFactory);
+   		beanFactory.registerResolvableDependency(ResourceLoader.class, this);
+   		beanFactory.registerResolvableDependency(ApplicationEventPublisher.class, this);
+   		beanFactory.registerResolvableDependency(ApplicationContext.class, this);
+   
+   	// 注册 ApplicationListenerDetector  可以实现依赖查找
+   		beanFactory.addBeanPostProcessor(new ApplicationListenerDetector(this));
+   
+   		// 注册 LoadTimeWeaverAwareProcessor  AOP相关
+   		if (beanFactory.containsBean(LOAD_TIME_WEAVER_BEAN_NAME)) {
+   			beanFactory.addBeanPostProcessor(new LoadTimeWeaverAwareProcessor(beanFactory));
+   			beanFactory.setTempClassLoader(new ContextTypeMatchClassLoader(beanFactory.getBeanClassLoader()));
+   		}
+       // 注册 单例对象  Environment SystemProperties 和os 环境变量 
+   		if (!beanFactory.containsLocalBean(ENVIRONMENT_BEAN_NAME)) {
+   			beanFactory.registerSingleton(ENVIRONMENT_BEAN_NAME, getEnvironment());
+   		}
+   		if (!beanFactory.containsLocalBean(SYSTEM_PROPERTIES_BEAN_NAME)) {
+   			beanFactory.registerSingleton(SYSTEM_PROPERTIES_BEAN_NAME, getEnvironment().getSystemProperties());
+   		}
+   		if (!beanFactory.containsLocalBean(SYSTEM_ENVIRONMENT_BEAN_NAME)) {
+   			beanFactory.registerSingleton(SYSTEM_ENVIRONMENT_BEAN_NAME, getEnvironment().getSystemEnvironment());
+   		}
+   	}
+   ```
+
+   4. BeanFactory的后置处理
+
+   ```java
+   //4. BeanFactory后置阶段   由子类进行覆盖
+   postProcessBeanFactory(beanFactory);
+   // 5. 调用BeanFactoryPostProcessor或BeanDefinitionRegistry后置处理方法
+   //  注册LoadTimeWeaverAwareProcessor对象 组合的方式 
+   invokeBeanFactoryPostProcessors(beanFactory);
+   
+   --------------------------------------
+       
+       protected void invokeBeanFactoryPostProcessors(ConfigurableListableBeanFactory beanFactory) {
+   // 代理的方式
+       PostProcessorRegistrationDelegate.invokeBeanFactoryPostProcessors(beanFactory, getBeanFactoryPostProcessors());
+   
+   		// Detect a LoadTimeWeaver and prepare for weaving, if found in the meantime
+   		// (e.g. through an @Bean method registered by ConfigurationClassPostProcessor)
+   		if (beanFactory.getTempClassLoader() == null && beanFactory.containsBean(LOAD_TIME_WEAVER_BEAN_NAME)) {
+   			beanFactory.addBeanPostProcessor(new LoadTimeWeaverAwareProcessor(beanFactory));
+   			beanFactory.setTempClassLoader(new ContextTypeMatchClassLoader(beanFactory.getBeanClassLoader()));
+   		}
+   	}
+        
+   ```
+
+   
+
+   4. BeanFactory 注册BeanProcess阶段 
+
+      ```java
+      public static void registerBeanPostProcessors(
+      			ConfigurableListableBeanFactory beanFactory, AbstractApplicationContext applicationContext) {
+      //
+      		String[] postProcessorNames = beanFactory.getBeanNamesForType(BeanPostProcessor.class, true, false);
+      
+      		// Register BeanPostProcessorChecker that logs an info message when
+      		// a bean is created during BeanPostProcessor instantiation, i.e. when
+      		// a bean is not eligible for getting processed by all BeanPostProcessors.
+      		int beanProcessorTargetCount = beanFactory.getBeanPostProcessorCount() + 1 + postProcessorNames.length;
+      		beanFactory.addBeanPostProcessor(new BeanPostProcessorChecker(beanFactory, beanProcessorTargetCount));
+      
+      		//优先的 
+      		List<BeanPostProcessor> priorityOrderedPostProcessors = new ArrayList<>();
+      		List<BeanPostProcessor> internalPostProcessors = new ArrayList<>();
+          //标记了的为一个list
+      		List<String> orderedPostProcessorNames = new ArrayList<>();
+      		List<String> nonOrderedPostProcessorNames = new ArrayList<>();
+      		for (String ppName : postProcessorNames) {
+      			if (beanFactory.isTypeMatch(ppName, PriorityOrdered.class)) {
+      				BeanPostProcessor pp = beanFactory.getBean(ppName, BeanPostProcessor.class);
+      				priorityOrderedPostProcessors.add(pp);
+      				if (pp instanceof MergedBeanDefinitionPostProcessor) {
+      					internalPostProcessors.add(pp);
+      				}
+      			}
+      			else if (beanFactory.isTypeMatch(ppName, Ordered.class)) {
+                      //优先初始化
+      				orderedPostProcessorNames.add(ppName);
+      			}
+      			else {
+      				nonOrderedPostProcessorNames.add(ppName);
+      			}
+      		}
+      
+      		// First, register the BeanPostProcessors that implement PriorityOrdered.
+      		sortPostProcessors(priorityOrderedPostProcessors, beanFactory);
+      		registerBeanPostProcessors(beanFactory, priorityOrderedPostProcessors);
+      
+      		// Next, register the BeanPostProcessors that implement Ordered.
+      		List<BeanPostProcessor> orderedPostProcessors = new ArrayList<>(orderedPostProcessorNames.size());
+      		for (String ppName : orderedPostProcessorNames) {
+      			BeanPostProcessor pp = beanFactory.getBean(ppName, BeanPostProcessor.class);
+      			orderedPostProcessors.add(pp);
+      			if (pp instanceof MergedBeanDefinitionPostProcessor) {
+      				internalPostProcessors.add(pp);
+      			}
+      		}
+      		sortPostProcessors(orderedPostProcessors, beanFactory);
+      		registerBeanPostProcessors(beanFactory, orderedPostProcessors);
+      
+      		// Now, register all regular BeanPostProcessors.
+      		List<BeanPostProcessor> nonOrderedPostProcessors = new ArrayList<>(nonOrderedPostProcessorNames.size());
+      		for (String ppName : nonOrderedPostProcessorNames) {
+      			BeanPostProcessor pp = beanFactory.getBean(ppName, BeanPostProcessor.class);
+      			nonOrderedPostProcessors.add(pp);
+      			if (pp instanceof MergedBeanDefinitionPostProcessor) {
+      				internalPostProcessors.add(pp);
+      			}
+      		}
+      		registerBeanPostProcessors(beanFactory, nonOrderedPostProcessors);
+      
+      		// Finally, re-register all internal BeanPostProcessors.
+      		sortPostProcessors(internalPostProcessors, beanFactory);
+      		registerBeanPostProcessors(beanFactory, internalPostProcessors);
+      
+      		// Re-register post-processor for detecting inner beans as ApplicationListeners,
+      		// moving it to the end of the processor chain (for picking up proxies etc).
+      		beanFactory.addBeanPostProcessor(new ApplicationListenerDetector(applicationContext));
+      	}
+      ```
+
+      9. 上下文的刷新阶段 onRefresh
+
+      ```
+      子类的实现 
+      ```
+
+      
 
 
 
@@ -1574,36 +1870,11 @@ org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcesso
 8.实例化各流程中监听实现方式,
 9.相关注解
 10.Aware回调
+11. PriorityOrdered 
 
 ```
 
 
-beans: 
-
-- bean的定义,
-- bean的解析
-- bean的创建
-- BeanFactory
-
-context:
-
-- 提供bean的运行时环境,保存bean的对象
-- 扩展BeanFactory
-- ApplicationContext 
-
-aop:
-
-- jdk动态代理
-- cglib
-- 运行时织入,只支持方法级别编织,方法执行切入点
-
-spring-aspectj + spring-instrument : Full AspectJ
-
-- 编译器织入
-- 类加载期织入
-- 运行期织入
-
-spring 工厂方法(弊端)+反射(java.lang.reflect)
 
 
 
