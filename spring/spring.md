@@ -591,7 +591,7 @@ public class Test {
 BeanFactory:BeanFactory是一个接口，它是Spring中工厂的顶层规范
 factoryBean: Bean 它是一个能生产或修饰对象生成的工厂Bean (经典sessionFactoryBean,处理复杂的配置 ) 受spring管理的对象,
 >getObject('name')返回工厂中的实例  
-getObject('&name')返回工厂本身的实例 本身也是一个bean.也是收spring管理的对象
+getObject('name')返回工厂本身的实例 本身也是一个bean.也是收spring管理的对象
 
 
 ## 注解方式

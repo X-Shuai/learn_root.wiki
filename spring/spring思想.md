@@ -1,4 +1,4 @@
-# spring
+# spring IOC
 
 
 [toc]
@@ -1521,13 +1521,14 @@ org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcesso
 ```java
 public void refresh() throws BeansException, IllegalStateException {
 		synchronized (this.startupShutdownMonitor) {
-			//1. 准备阶段
-			prepareRefresh();//
+			//1. 准备阶段 校验环境 验证环境中的必要属性
+			prepareRefresh();
 
-			//2. 创建阶段
+			//2. 创建阶段 bean   
+            //   刷新 bean -> 创建Bean工厂 ->加载bean 定义:读取reader -> 装载bean (解析xml,) -> 注册所有的Bean 定义 -> 解析bean 
 			ConfigurableListableBeanFactory beanFactory = obtainFreshBeanFactory();
 
-			//3. 准备阶段
+			//3. 准备阶段 配置Bean  配置注册单例的bean
 			prepareBeanFactory(beanFactory);
 
 			try {
@@ -1814,47 +1815,27 @@ protected final void refreshBeanFactory() throws BeansException {
 
       
 
+      个人补充
 
+      1. Resource 接口 用于查找BeanDefinition
+      2. 载入过程, 
+      3. BeanDefinitionRegistry望ioc容器中注入,
 
+      > 依赖注入一般发生在应用第一次通过getBean向容器索取Bean的时候。
+      >
+      > 如果定义了 lazyinit 在IoC容器初始化时就预先完成了
 
+      application的实现 FileSystemXmlApplicationContext、ClassPathXmlApplicationContext以及XmlWebApplicationContext
 
+      
 
+      
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+      ![spring流程](../img/spring/spring流程.jpg)
+      
+      
+      
+      ## IOC todo
 
 
 
@@ -1871,10 +1852,17 @@ protected final void refreshBeanFactory() throws BeansException {
 9.相关注解
 10.Aware回调
 11. PriorityOrdered 
+12.refresh() 启动过程,
 
 ```
 
 
+
+# AOP
+
+## 第一章 简介
+
+> AOP的增强功能,Spring集成了AspectJ作为AOP的一个特定实现,同时还在JVM动态代理/CGLIB的基础上，实现了一个AOP框架，
 
 
 
