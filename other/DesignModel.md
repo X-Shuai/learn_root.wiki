@@ -86,6 +86,59 @@ class Car{
 	
 	}
 }
+
+/***
+*
+*懒汉模式（线程安全）
+*/
+public class Singleton {  
+      private static Singleton instance;  
+      private Singleton (){
+      }
+      public static synchronized Singleton getInstance() {  
+      if (instance == null) {  
+          instance = new Singleton();  
+      }  
+      return instance;  
+      }  
+ }  
+
+
+
+/***
+*
+*双重检查
+*/
+public class Singleton {  
+      private volatile static Singleton instance;  
+      private Singleton (){
+      }   
+      public static Singleton getInstance() {  
+      if (instance== null) {  
+          synchronized (Singleton.class) {  
+          if (instance== null) {  
+              instance= new Singleton();  
+          }  
+         }  
+     }  
+     return singleton;  
+     }  
+ }  
+/***
+*静态内部类单例模式 这样不仅能确保线程安全也能保证Singleton类的唯一性
+*/
+public class Singleton { 
+    private Singleton(){
+    }
+      public static Singleton getInstance(){  
+        return SingletonHolder.sInstance;  
+    }  
+    private static class SingletonHolder {  
+        private static final Singleton sInstance = new Singleton();  
+    }  
+} 
+
+
 ```
 **总结:** 为了保证对象的唯一性,在类中创建了一个getInstance的方法,在getInstance中返回一个对象,在初始化的时机分为懒汉式和 饿汉式,饿汉式在类加载的时候就会执行初始化对象. 懒汉式在使用的时候进行初始化,但是可能会有线程安全问题,可以在getInstance方法上加上一个synchronized
 单利模式.节约了内存,
@@ -253,12 +306,14 @@ class MercedesSteeringWheelFacatory implements SteeringWheelFacatory {
 
 这几个模式都是为了解耦，为了可扩展。这里要着重说一下，三者之间没有好坏之分，只有在具体的场景才能发挥它们各自的优势。在单产品多层级，层级数量不多的情况下，可以使用简单工厂，层级多且需要支持扩展，可以使用工厂方法；在多产品多层级，可以使用抽象工厂
 
-
 ## 建造者模式
+
+build方法创建对象并返回,
 
 把多个依赖较强的东西解绑, 封装到一起,提高了封装性,使用者不必理解内部实现
 
 ## 原型模式
+
 对象的复制,实现clone接口,clone方法不使用构造方法,可以提高创建对象的效率
 **总结:**通过原型模式，绕过构造方法创建对象，利用内存直接拷贝对象，提高对象的创建性效率。在有大量的对象创建或者类初始化消耗多资源的场景下可以利用原型模式来优化。当然在实现的过程中，要注意浅拷贝与深拷贝的问题，
 
@@ -365,6 +420,7 @@ class TechnicalManager2 {
 **总结:**利用命令模式能够进行类的解耦，让调用者和接受者没有任何关系，也通过对行为的抽象，让新增其他行为变得清晰容易，也就是可扩展性大大增加
 
 ## 责任链模式
+
 ```java
 
 

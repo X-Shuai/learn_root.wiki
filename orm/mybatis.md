@@ -167,6 +167,7 @@ ReuseExecutor 支持重复使用Statement,以SQL为键，缓存Statement对象�
 ![select](..\img\orm\mybatis\select.jpg)
 
 ## 插件
+
 ![plugin](..\img\orm\mybatis\plugin.jpg)
 
 
