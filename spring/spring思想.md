@@ -1864,6 +1864,12 @@ protected final void refreshBeanFactory() throws BeansException {
 
 > AOP的增强功能,Spring集成了AspectJ作为AOP的一个特定实现,同时还在JVM动态代理/CGLIB的基础上，实现了一个AOP框架，
 
+基础（base）:可以视为待增强对象或者说目标对象；  
+
+切面（aspect）:通常包含对于基础的增强应用；
+
+配置（configuration) : 可以看成是一种编织，通过在AOP体系中提供这个配置环境，
+
 
 
 
