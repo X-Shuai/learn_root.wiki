@@ -1,4 +1,4 @@
-# 并发
+# 
 
 
 
@@ -26,6 +26,84 @@ CAS(compare -and-swap)保证原子性,硬件对并发操作共享数据的支持
 
 1. 读取值,
 2. 写值的时候,比较是否是原来的值,如果与第一次写入的值一样那么就写入, 不同就什么都不操作,
+
+### ConCurrentHashMap
+
+锁分段机制, 分段锁定map
+
+1.8后,ConCurrentHashMap底层也是通过Cas实现
+
+多线程的实现: concurrentHashMap,ConcurrentSkipListMap,ConcurrentSkipListSet,CopyOnWriteArraryList和CopyOnWriteArraySet,
+
+当多线程访问，ConcurrentHashMap 通常优于同步的HashMap,ConcurrentSkipListMap通常优于同步的TreeMap。当期望的读数和遍历远远.大于列表的更新数时，CopyOnWriteArrayList 优于同步的ArrayList。
+
+CopyOnWriteArrayList :每次写入都会复制,但是添加操作的时候,就会复制多个,所以在插入少的时候,推荐,
+
+### CountDownLatch 闭锁
+
+在完成某些运算时,只有当其他线程都完成运算时,当前线程才会执行完成,
+
+一个线程的时候减少1,
+
+```java
+CountDownLatch  latch =new  CountDownLatch(number);
+
+latch.await();
+latch.cutDown();
+```
+
+
+
+### Callable
+
+创建执行线程的方式:
+
+1. Thread
+2. Runable (接口)
+3. Callable
+4. 线程池
+
+Callable 需要FutureTash实现类的支持,接受参数
+
+```java
+
+FutureTask<T> fu = new FutureTask([Callable接口]) ;
+
+new Thread(fu).start();
+fu.get(); //获取运算后的结果  也可用于闭锁
+```
+
+
+
+### 同步锁 Lock
+
+多线程安全问题的
+
+显示的锁: Lock , 隐式的锁:synchronized
+
+lock() 和unlock()   //释放说放置到final中
+
+
+
+### 虚假唤醒 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
