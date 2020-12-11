@@ -87,6 +87,73 @@ lock() 和unlock()   //释放说放置到final中
 
 ### 虚假唤醒 
 
+生产者和消费者,等待换线机制 
+
+wait() 和notifyAll() 
+
+wait() //存在虚假唤醒 应该存在 循环中 
+
+
+
+线程通信:
+
+lock.newCondiction();//获得
+
+Condiction 的await(),signal()和signalAll(); 线程的通信,
+
+交替打印:
+
+//todo 
+
+
+
+### 读写锁
+
+读写锁: 读写 写写 需要互斥
+
+```java
+ReadWriteLock readWriteLock= new ReentrantReadWriteLock();
+
+readWriteLock.readLock().lock(); //上锁
+readWriteLock.readLock().unlock(); //释放锁
+```
+
+非静态方法的锁是 this, 静态方法的锁为Class实例,
+
+在一个对象中,某一个时刻内,只能有一个线程持有锁,无论几个方法
+
+
+
+### 线程池
+
+线程队列,队列中保存着所有所有等待状态的线程
+
+**体系结构**
+
+Excutor :线程的使用和调度的跟接口
+
+创建:  
+
+```
+Executors 
+单利的:
+固定大小:
+
+submit(<Callable 或 > );
+```
+
+
+
+线程调度 :
+
+分支合并: fork/join  
+
+
+
+
+
+
+
 
 
 
