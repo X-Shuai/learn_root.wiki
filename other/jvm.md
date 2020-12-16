@@ -241,7 +241,7 @@ system.gc()的效果 //todo
 
 //todo 去了解  jdk9后的jvm 
 
-### 并发-标记-清除 Concurrent Mark and Sweep 
+### 并发-标记-清除 Concurrent Mark and Sweep
 
 基于并发、使用标记清除算法的垃圾回收算法，只针对老年代进行垃圾回收。使垃圾回收的时间尽量的短,
 
