@@ -183,7 +183,27 @@ Topic: 经过topic进行分类, 精确匹配,
 
 topic对存储的流数据进行分类,
 
+核心概念			
+
+- produce API : 发布流式数据到 kafka topic
+- Consumer API : 订阅一个或多个 topic 进行流式处理
+- Streams API: 进行流转换
+- Connector API : 
+
+结构图:
+
+![image-20201217232717397](..\img\other\image-20201217232717397.png)
 
 
 
 
+
+AMQP: 
+
+topics: 数据主题.数据记录发布的地方,可以区分业务系统,
+
+
+
+架构图
+
+![image-20201218223007332](..\img\other\image-20201218223007332.png)

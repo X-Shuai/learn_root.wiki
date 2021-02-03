@@ -3,7 +3,7 @@ nacos的动态化配置
 docker 部署
 
 ```shell
-docker run -d --name nacos -e NACOS_APPLICATION_PORT=8848 -e MODE=standalone -e SPRING_DATASOURCE_PLATFORM=mysql -e MYSQL_SERVICE_HOST=182.61.30.128 -e MYSQL_SERVICE_PORT=3307 -e MYSQL_SERVICE_USER=root -e MYSQL_SERVICE_PASSWORD=root -e MYSQL_SERVICE_DB_NAME=nacos  -p 8848:8848 nacos/nacos-server:1.2.0
+    docker run -d --name nacos -e NACOS_APPLICATION_PORT=8848 -e MODE=standalone -e SPRING_DATASOURCE_PLATFORM=mysql -e MYSQL_SERVICE_HOST= 47.106.135.177-e MYSQL_SERVICE_PORT=3306 -e MYSQL_SERVICE_USER=root -e MYSQL_SERVICE_PASSWORD=root -e MYSQL_SERVICE_DB_NAME=shop_nacos  -p 8848:8848 nacos/nacos-server:1.2.0
 ```
 
 
