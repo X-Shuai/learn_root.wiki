@@ -213,7 +213,100 @@ var/val 变量名 = 元素1::元素2::Nil   // 使用:: 最后加一个Nil
 var /val 变量名= ListBuffer[数据类型]()
 val/var变量名- ListBuffer(元素1， 元素2，元素3...)
 
+操作:
+获取元素(使用括号访问(索引值) )
+添加元素(+=)
+追加一一个列表( ++= )
+更改元素(使用括号获职元素，然后进行赋值)
+删除元素(-= )
+转换为List ( tolist )
+转换为Array ( toArray )
+
 ```
 
+
+
+**列表的操作**
+
+```
+判断是否为空isEmpty 
+++ 
+head 第一个元素
+tail 获取第一个元素之后的所有元素
+reverse 反转元素
+take(Int) 获取前几个元素
+drop(Int) 获取后几个元素
+flatten 扁平化
+zip 拉链 两个列表聚合为一个元组
+unzip 拉开 一个元组拆分为两个列表 
+toString 转换字符串
+mkString (String) 分隔符拼接
+union 并集 不会去除重复
+distinc 去除重复元素
+intersect 取交集
+diff 差集
+
+```
+
+**集**
+
+```scala
+//不可变集
+var/val a=Set[类型]();
+var/val a=Set(1,2,23,3);
+操作
+size
+添加元素 +
+添加集合  ++
+遍历 for
+删除 -
+
+//可变集
+手动导入 scala.collection.mutable.Set
+
++= 
+-= 
+```
+**映射**
+```scala
+类似map
+//不可变map 
+
+var/val 变量= Map(key->value,key->value)
+var/val 变量= Map((key,value),(key,value))
+
+//可变map
+手动导入 scala.collection.mutable.Map
+
+map(key) 获取值,可以操作value
+
+```
+
+**迭代器**
+
+
+```scala
+hasNext 是否含有
+next 获取下一个
+
+val ite = list.itreator //获得迭代器
+
+
+```
+## 函数式编程
+
+```
+foreach(f: (A) 一Unit): Unit
+
+map计算
+类型转换 
+
+扁平化 flatMap 
+filter 
+sortBy sortWith 
+groupby 
+
+ 
+```
 
 
