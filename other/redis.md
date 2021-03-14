@@ -29,7 +29,7 @@ Redis支持数据的持久化，可以将内存中的数据保持在磁盘中，
 String:二进制安全的，意思是redis的string可以包含任何数据,一个redis中字符串value最多可以是512M。
 list:简单的字符串列表，
 set:Redis的Set是string类型的无序集合。它是通过HashTable实现的。
-zset:也是string类型元素的集合，且不允许重复的成员。
+zset:也是string类型元素的集合，且不允许重复的成员。 
 不同的是每个元素都会关联一个double类型的分数,分数来为集合中的成员进行从小到大排序。zset的成员是唯一的，但分数（score）却可以重复。
 hash:是一个string类型的field和value的映射表，hash特别适合用于存储对象。类似java里面的Map<String,Object>
 ```
@@ -93,15 +93,42 @@ RDB和AOF可以共存，但是恢复的时候找的是AOF，如果AOF文件异�
 
 ## 缓存穿透
 
-某个热点数据频繁的访问,当这数据失效的时候,导致请求大量的到达数据库,
+查询一个一定不存在的数据,缓存是不命中时被动写的,如果从存储层查不到数据则不写入缓存，导致这个不存在的数据每次请求都要到存储层去查询，失去了缓存的意义
 
-查询缓存的时候没有数据,直接到达数据库中,大量的请求直接查询数据库
+1. 布隆过滤器，将所有可能存在的数据哈希到一个足够大的bitmap中，一个一定不存在的数据会被 这个bitmap拦截掉，从而避免了对底层存储系统的查询压力
+2. 果一个查询返回的数据为空（不管是数 据不存在，还是系统故障），我们仍然把这个空结果进行缓存，但它的过期时间会很短，最长不超过五分钟。
 
 ## 缓存雪崩
 
-在某个时间点,缓存中的key集体失效,导致大量的查询来到数据库,
+在某个时间点,缓存中的key集体失效,导致大量的查询来到数据库,**设置随机失效时间,避开高峰期**
 
-在数据库中设置缓存时间为随机,错开失效的高峰期,
+## 缓存击穿
+
+设置了过期时间的key，如果这些key可能会在某些时间点被超高并发地访问恰好在这个时间点对这个Key有大量的并发请求过来，这些请求发现缓存过期一般都会从后端DB加载数据并回设到缓存
+
+**加入互斥锁**
+
+```java
+Boolean locked = redisTemplate.opsForValue().setIfAbsent(MyConstants.ORDER_LOCK, uuid, 10, TimeUnit.SECONDS);
+      if (!locked){
+           throw new CustomException("当前下单人数较多,请重试");
+      }
+try{
+}finally {//删除锁
+            DefaultRedisScript defaultRedisScript = new DefaultRedisScript();
+            defaultRedisScript.setScriptText("if redis.call('get',KEYS[1]) == ARGV[1] then redis.call('del',KEYS[1]) end");
+            List<String> keys = new ArrayList<>();
+            keys.add(MyConstants.ORDER_LOCK);
+            redisTemplate.execute(defaultRedisScript, keys, uuid);
+        }
+
+```
+
+
+
+## Redission
+
+
 
 
 

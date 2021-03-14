@@ -6,7 +6,7 @@
 
 架构:
 
-![jvm](..\img\other\jvm.jpg)
+<img src="..\img\other\jvm.jpg" alt="jvm" style="zoom:200%;" />
 
 类加载器:
 
