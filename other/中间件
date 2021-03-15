@@ -100,6 +100,58 @@ Mqtt:物联网,
 
 ## RabbitMQ
 
+```
+docker run -d  --name rabbitmq -p 5672:5672 -p 15672:15672 -p 25672:25672 -v /home/xs/docker/rabbitmq:/var/lib/rabbitmq rabbitmq:management
+```
+
+
+
+
+
+配置
+
+①执行`docker exec -i -t 3ae bin/bash`进入到rabbitMq容器内部
+
+```
+[root@localhost docker]# docker exec -i -t 3a bin/bash
+root@3ae75edc48e2:/# 
+复制代码
+```
+
+②执行`rabbitmqctl add_user root 123456` 添加用户，用户名为root,密码为123456
+
+```
+root@3ae75edc48e2:/# rabbitmqctl add_user root 123456 
+Adding user "root" ...
+复制代码
+```
+
+③执行`abbitmqctl set_permissions -p / root ".*" ".*" ".*"` 赋予root用户所有权限
+
+```
+root@3ae75edc48e2:/# rabbitmqctl set_permissions -p / root ".*" ".*" ".*"
+Setting permissions for user "root" in vhost "/" ...
+复制代码
+```
+
+④执行`rabbitmqctl set_user_tags root administrator`赋予root用户administrator角色
+
+```
+root@3ae75edc48e2:/# rabbitmqctl set_user_tags root administrator
+Setting tags for user "root" to [adminstrator] ...
+复制代码
+```
+
+⑤执行`rabbitmqctl list_users`查看所有用户即可看到root用户已经添加成功
+
+```
+root@3ae75edc48e2:/# rabbitmqctl list_users
+Listing users ...
+user	tags
+guest	[administrator]
+root	[administrator]
+```
+
 
 
 

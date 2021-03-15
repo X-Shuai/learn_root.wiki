@@ -128,7 +128,142 @@ try{
 
 ## Redission
 
+>  Redis的基础上实现的Java驻内存数据网格
+>
+> 提供了许多分布式服务
 
+### 配置
+
+```java
+1. config
+Config config = new Config();
+config.setTransportMode(TransportMode.EPOLL);
+config.useClusterServers()
+      //可以用"rediss://"来启用SSL连接
+      .addNodeAddress("redis://127.0.0.1:7181");
+2.yaml
+    Config config = Config.fromYAML(new File("config-file.yaml"));
+RedissonClient redisson = Redisson.create(config);
+
+3 集群模式
+    Config config = new Config();
+config.useClusterServers()
+    .setScanInterval(2000) // 集群状态扫描间隔时间，单位是毫秒
+    //可以用"rediss://"来启用SSL连接
+    .addNodeAddress("redis://127.0.0.1:7000", "redis://127.0.0.1:7001")
+    .addNodeAddress("redis://127.0.0.1:7002");
+RedissonClient redisson = Redisson.create(config);
+
+4.哨兵模式
+5. 主从模式
+```
+
+
+
+### 调用
+
+`RedissonClient`、`RedissonReactiveClient`和`RedissonRxClient`实例本身和Redisson提供的所有分布式对象都是线程安全的
+
+> Redisson会自动进行重试。自动重试策略可以通过修改`retryAttempts`（默认值：3）参数和`retryInterval`（默认值：1000毫秒）参数来进行优化调整,时间达到`retryInterval`自动重试下一次。全部重试失败以后将抛出错误
+
+读写锁
+
+```java
+RMap<MyKey, MyValue> map = redisson.getMap("keyName");
+MyKey k = new MyKey();
+RLock keyLock = map.getLock("lock);
+keyLock.lock();
+try {
+   MyValue v = map.get(k);
+   // 其他业务逻辑
+} finally {
+   keyLock.unlock();
+}
+
+//读写锁
+RReadWriteLock rwLock = map.getReadWriteLock(k);
+rwLock.readLock().lock();
+try {
+   MyValue v = map.get(k);
+   // ....
+} finally {
+   keyLock.readLock().unlock();
+}
+```
+
+分布式锁
+
+```java
+1. 可重入锁
+    RLock lock = redisson.getLock("anyLock");
+    // 最常见的使用方法
+    lock.lock();
+    //加入看门狗,定期取消   //看门狗的检查锁的超时时间是30秒钟，
+     lock.lock(10, TimeUnit.SECONDS);//加锁以后10秒钟自动解锁  无需调用unlock方法手动解锁
+    boolean res = lock.tryLock(100, 10, TimeUnit.SECONDS);// 尝试加锁，最多等待100秒，上锁以后10秒自动解锁
+      //其他进程解锁则会抛出IllegalMonitorStateException错误
+
+2.公平锁
+    RLock fairLock = redisson.getFairLock("anyLock");
+    // 最常见的使用方法
+    fairLock.lock();
+    // 10秒钟以后自动解锁
+    // 无需调用unlock方法手动解锁
+    fairLock.lock(10, TimeUnit.SECONDS);
+    // 尝试加锁，最多等待100秒，上锁以后10秒自动解锁
+    boolean res = fairLock.tryLock(100, 10, TimeUnit.SECONDS);
+    ...
+    fairLock.unlock();
+
+    
+3. 读写锁
+    RReadWriteLock rwlock = redisson.getReadWriteLock("anyRWLock");
+    // 最常见的使用方法
+    rwlock.readLock().lock();
+    // 或
+    rwlock.writeLock().lock();
+//该对象允许同时有多个读取锁，但是最多只能有一个写入锁。
+
+4. 信号量
+    RSemaphore semaphore = redisson.getSemaphore("semaphore");
+	 boolean trySetPermits(int var1);                     //设置permits数
+    void reducePermits(int var1);                        //减少permit数
+ 
+    void acquire() throws InterruptedException;          //获得一个permit
+    void acquire(int var1) throws InterruptedException;  //获得var1个permits
+ 
+    boolean tryAcquire();                                //尝试获得permit
+    boolean tryAcquire(int var1);                        //尝试获得var1个permit
+    boolean tryAcquire(long var1, TimeUnit var3) throws InterruptedException; //尝试获得permit，等待时间var1
+    boolean tryAcquire(int var1, long var2, TimeUnit var4) throws InterruptedException;
+                                                         //尝试获得var1个permit，等待时间var2
+    void release();                                      //释放permit
+    void release(int var1);                              //释放var1个permits
+ 
+    int availablePermits();                              //信号量的permits数
+    int drainPermits();    
+
+// 限流  限制同时访问共享区域的线程数量
+
+过期信号量
+    RPermitExpirableSemaphore semaphore = redisson.getPermitExpirableSemaphore("mySemaphore");
+    String permitId = semaphore.acquire();
+    // 获取一个信号，有效期只有2秒钟。
+    String permitId = semaphore.acquire(2, TimeUnit.SECONDS);
+    // ...
+    semaphore.release(permitId);
+5 闭锁
+    RCountDownLatch latch = redisson.getCountDownLatch("anyCountDownLatch");
+    latch.trySetCount(3);//redis中存在一个anyCountDownLatch=3，当其等于0时就闭锁
+    latch.await();//等待闭锁都完成
+
+    // 在其他线程或其他JVM里
+    RCountDownLatch latch = redisson.getCountDownLatch("anyCountDownLatch");
+    latch.countDown();//redis中的anyCountDownLatch减一
+//
+```
+
+> Redisson事务XA事务  Redisson PRO
 
 
 
